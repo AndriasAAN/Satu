@@ -54,7 +54,7 @@ export const newsArticles = [
     title: 'Pengukuhan Pengurus Paguyuban PUJASUMA di Desa Batumarta 1',
     date: '12 Maret 2023',
     excerpt: 'Kegiatan pengukuhan pengurus Paguyuban Keluarga Jawa Sumatera (PUJASUMA) Wali Daerah Kabupaten OKU periode 2023-2028 berlangsung dengan aman dan lancar di Desa Batumarta 1.',
-    image: findImage('news-pujasuma-2'),
+    image: findImage('news-pujasuma'),
     fullContent: `Suasana khidmat dan penuh kebersamaan menyelimuti Desa Batumarta 1 saat menjadi tuan rumah acara pengukuhan pengurus Paguyuban Keluarga Besar Putra Jawa Sumatera (PUJASUMA) Wali Daerah Kabupaten Ogan Komering Ulu (OKU) untuk masa bakti 2023-2028. Acara ini dihadiri oleh ratusan anggota paguyuban dari berbagai kecamatan di OKU, serta tokoh masyarakat dan perwakilan pemerintah setempat.\n\nPengukuhan ini menandai lahirnya kepemimpinan baru yang siap membawa PUJASUMA sebagai organisasi sosial yang lebih solid dan berkontribusi aktif bagi pembangunan daerah. Prosesi pelantikan berjalan lancar, diiringi dengan pembacaan sumpah janji pengurus untuk mengabdi kepada organisasi dan masyarakat luas dengan berpegang pada nilai-nilai budaya dan persatuan.\n\nKetua terpilih dalam pidatonya menegaskan komitmen PUJASUMA untuk menjadi perekat kebhinekaan. "PUJASUMA bukan hanya wadah bagi warga keturunan Jawa, tetapi rumah bagi siapa saja yang mencintai budaya dan ingin bersama-sama membangun OKU. Kami siap bersinergi dengan pemerintah dan semua elemen masyarakat untuk kemajuan bersama," tegasnya.\n\nAcara ini juga dimeriahkan dengan berbagai pertunjukan seni budaya Jawa yang memukau, menunjukkan kekayaan tradisi yang terus dilestarikan. Pemerintah Desa Batumarta 1 merasa terhormat telah dipercaya menjadi lokasi penyelenggaraan acara penting ini, yang sekaligus menjadi bukti kerukunan dan keharmonisan masyarakatnya.`
   },
   {
@@ -171,13 +171,39 @@ export const eventCalendar = [
 export const profileData = {
     history: {
         title: "Sejarah Desa Batumarta 1",
-        content: "Desa Batumarta 1 didirikan pada tahun 1970-an sebagai bagian dari program transmigrasi pemerintah. Para pendatang dari berbagai daerah di Jawa dan Bali bersatu padu, membuka lahan, dan membangun komunitas baru yang harmonis. Nama 'Batumarta' sendiri memiliki filosofi mendalam, melambangkan kekuatan (Batu) dan kehidupan (Marta), dengan harapan desa ini akan menjadi penyokong kehidupan yang kokoh bagi warganya. Sejak awal, pertanian, khususnya padi dan karet, menjadi tulang punggung perekonomian desa.",
+        content: "Desa Batumarta I merupakan salah satu desa transmigrasi lokal yang berdiri pada tanggal 15 Mei 1978 dengan nama awal UPT Batumarta VII. Desa ini adalah bagian dari program transmigrasi pemerintah yang bertujuan untuk pemerataan penduduk dan pengembangan wilayah. Para pendatang dari berbagai daerah di Jawa dan Bali bersatu padu, membuka lahan, dan membangun komunitas baru yang harmonis di atas tanah Sumatera. Sejak awal, sektor pertanian, khususnya tanaman pangan dan perkebunan karet, menjadi tulang punggung perekonomian desa.",
         image: findImage('profile-history')
+    },
+    geography: {
+        title: "Letak Geografis",
+        area: "1.637 Ha",
+        boundaries: [
+            { direction: "Utara", location: "Desa Batumarta II" },
+            { direction: "Selatan", location: "Desa Marta V Jaya" },
+            { direction: "Timur", location: "Desa Batumarta II" },
+            { direction: "Barat", location: "Desa Batu Winangun" },
+        ]
     },
     demography: {
         title: "Demografi dan Kependudukan",
         content: "Berdasarkan data dari Wikipedia, Desa Batumarta 1 memiliki jumlah penduduk sebanyak 5.670 jiwa. Sebagai salah satu desa di Kecamatan Lubuk Raja, Kabupaten Ogan Komering Ulu, komposisi masyarakatnya cukup beragam. Mayoritas penduduknya merupakan suku Jawa, yang membawa serta kekayaan budaya dan tradisi yang telah berakulturasi dengan kearifan lokal. Kehidupan sosial masyarakat berjalan harmonis, diwarnai dengan semangat gotong royong dan toleransi yang tinggi.",
         image: findImage('profile-demography')
+    },
+    visionMission: {
+        vision: {
+            title: "Visi",
+            content: "Terwujudnya Desa Batumarta I yang maju, sejahtera, berkeadilan dan agamis."
+        },
+        mission: {
+            title: "Misi",
+            items: [
+                "Mewujudkan keamanan dan ketertiban lingkungan desa.",
+                "Meningkatkan kesehatan dan kebersihan desa serta mengusahakan Jaminan Kesehatan Masyarakat (Jamkesmas).",
+                "Mewujudkan dan meningkatkan serta meneruskan tata kelola pemerintahan desa yang baik.",
+                "Meningkatkan pelayanan yang maksimal kepada masyarakat desa dan daya saing desa.",
+                "Meningkatkan kesejahteraan masyarakat desa dengan mewujudkan Badan Usaha Milik Desa (BUMDes) dan program lain untuk membuka lapangan kerja bagi masyarakat desa, serta meningkatkan produksi rumah tangga kecil."
+            ]
+        }
     },
     potential: {
         title: "Potensi Desa",
@@ -225,8 +251,6 @@ const balaiDesaLng = 104.2741977;
 
 export const mapLocations = [
     { id: "balai_desa", name: "Kantor Kepala Desa Batumarta 1", lat: balaiDesaLat, lng: balaiDesaLng, type: "pemerintahan" },
-    { id: "masjid_nurul_huda", name: "Masjid Nurul Huda", lat: -4.0963, lng: 104.1815, type: "ibadah" },
-    { id: "stadion_mini", name: "Stadion Mini Batumarta 1", lat: -4.101, lng: 104.182, type: "fasilitas" },
     ...umkmList.map((umkm, index) => ({
         id: `umkm_${index}`,
         name: umkm.name,
