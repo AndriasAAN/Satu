@@ -176,7 +176,7 @@ export const profileData = {
     },
     demography: {
         title: "Demografi dan Kependudukan",
-        content: "Saat ini, Desa Batumarta 1 dihuni oleh sekitar 5.000 jiwa yang tersebar di beberapa dusun. Mayoritas penduduk bekerja sebagai petani dan pekebun, sementara sebagian lainnya berprofesi sebagai pedagang, pengrajin, dan pegawai. Kehidupan sosial masyarakat sangat erat, diwarnai dengan semangat gotong royong dan toleransi antarumat beragama yang tinggi. Generasi muda desa juga aktif dalam berbagai kegiatan melalui karang taruna dan organisasi kepemudaan lainnya.",
+        content: "Berdasarkan data dari Wikipedia, Desa Batumarta 1 memiliki jumlah penduduk sebanyak 5.670 jiwa. Sebagai salah satu desa di Kecamatan Lubuk Raja, Kabupaten Ogan Komering Ulu, komposisi masyarakatnya cukup beragam. Mayoritas penduduknya merupakan suku Jawa, yang membawa serta kekayaan budaya dan tradisi yang telah berakulturasi dengan kearifan lokal. Kehidupan sosial masyarakat berjalan harmonis, diwarnai dengan semangat gotong royong dan toleransi yang tinggi.",
         image: findImage('profile-demography')
     },
     potential: {
