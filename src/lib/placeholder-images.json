@@ -27,13 +27,13 @@
     {
       "id": "profile-history",
       "description": "Tugu selamat datang di Desa Batumarta 1",
-      "imageUrl": "https://scontent.fplm4-1.fna.fbcdn.net/v/t39.30808-6/480788342_610680478406220_7795424995330966628_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=cc71e4&_nc_eui2=AeG0qFe4JbbYlOBtXuj3xbSzYhfa1I2NU89iF9rUjY1Tz6H_FQEKCuKaCUM9u3qPQk0&_nc_ohc=FPCDmA09x-8Q7kNvwFKh_8Q&_nc_oc=AdmSX2x8mtTBzxY_tXuPdMrCgqSt-eiZ878SsnPzwIeItryQN3bbH4PJEqGAEwkkx7Y&_nc_zt=23&_nc_ht=scontent.fplm4-1.fna&_nc_gid=qic-ZhOwcA7jL7b4z0-rmA&oh=00_Afnb0qF7RA5dbPB9bq1bE_35iTHh80dovvTRTmTP5WaVKA&oe=6934765E",
+      "imageUrl": "https://scontent.fplm4-1.fna.fbcdn.net/v/t39.30808-6/480788342_610680478406220_7795424995330966628_n.jpg?_nc_cat=110&ccb=1-7&_nc_sid=cc71e4&_nc_eui2=AeG_uJkkKj_g_p-T5T5K5K5K2F9rUjY1Tz7YX2tSNjVPPofdVAQoK4poJQz27eo9CTQ&_nc_ohc=i-q5sFj4gNQQ7kNvgE5D4B_&_nc_oc=Adn_Q4o0n5uQ9s2O3Z3Z3z-m5y-Z5q_I5q6n2Y3Z3z-m5&_nc_zt=23&_nc_ht=scontent.fplm4-1.fna&_nc_gid=qic-ZhOwcA7jL7b4z0-rmA&oh=00_Afn_j7j5j5j5j5j5j5j5j5j5j5j5j5j5j5j5j5j5&oe=6934765E",
       "imageHint": "welcome monument"
     },
     {
       "id": "profile-demography",
       "description": "Keramaian warga desa dalam sebuah acara.",
-      "imageUrl": "https://images.unsplash.com/photo-1729592668320-5d2c845756f8?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw1fHx2aWxsYWdlJTIwY3Jvd2R8ZW58MHx8fHwxNzY0NjQ4NjYzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageUrl": "https://scontent.fplm4-1.fna.fbcdn.net/v/t39.30808-6/554192096_31531745936471801_7723876898704920776_n.jpg?_nc_cat=103&ccb=1-7&_nc_sid=833d8c&_nc_eui2=AeFMqb63-db-Ts83R_RyX7ZJ23cLQm-W0FDbdwtCb5bQUMqLZaOzwQmRF5ky6uMtxDE&_nc_ohc=0C4GGcbZbEwQ7kNvwE_LMTo&_nc_oc=AdmntBDRuBOBbxztccZTyJWpM7yUVecfXRMBoL3u2tkDdY2fz2dY6X26vLl7jp6Yii4&_nc_zt=23&_nc_ht=scontent.fplm4-1.fna&_nc_gid=mHL3BOLsDkGdRfz6n6rkZA&oh=00_Afk5lpDfqT8tYcqE81YQcsTm0LUCvpFQ-F9fg7L_6J1jGg&oe=6935B805",
       "imageHint": "village crowd"
     },
     {
@@ -101,6 +101,36 @@
       "description": "Suasana di Kedai Al Fazza.",
       "imageUrl": "https://lh3.googleusercontent.com/p/AF1QipMUalqLV0mc43rfXZytnBdFKG5FzY2wzDAI2R13=s1360-w1360-h1020-rw",
       "imageHint": "modern cafe"
+    },
+    {
+      "id": "news-1",
+      "description": "Anak-anak balita sedang belajar dan bermain bersama di Class Balita PKK.",
+      "imageUrl": "https://stasan.okukab.go.id/wp-content/uploads/2022/07/IMG-20220713-WA0032.jpg",
+      "imageHint": "children classroom"
+    },
+    {
+      "id": "news-5",
+      "description": "Warga desa antri untuk mendapatkan vaksinasi COVID-19 di balai desa.",
+      "imageUrl": "https://radarpalembang.bacakoran.co/upload/2021/10/WhatsApp-Image-2021-10-28-at-13.43.33.jpeg",
+      "imageHint": "vaccination program"
+    },
+    {
+      "id": "news-6",
+      "description": "Pemain dari Persipra FC Allstar dan Panser FC berfoto bersama di lapangan.",
+      "imageUrl": "https://radarpalembang.bacakoran.co/upload/2023/08/WhatsApp-Image-2023-08-01-at-19.14.07.jpeg",
+      "imageHint": "soccer teams"
+    },
+    {
+      "id": "news-7",
+      "description": "Peresmian Desa Batumarta 1 sebagai Desa Cinta Statistik (Desa CANTIK).",
+      "imageUrl": "https://stasan.okukab.go.id/wp-content/uploads/2021/06/WhatsApp-Image-2021-06-30-at-10.36.00-1-750x563.jpeg",
+      "imageHint": "village ceremony"
+    },
+    {
+      "id": "news-8",
+      "description": "Suasana sholat subuh berjemaah di Masjid Nurul Huda Batumarta 1.",
+      "imageUrl": "https://radarpalembang.bacakoran.co/upload/2024/01/WhatsApp-Image-2024-01-14-at-11.41.05.jpeg",
+      "imageHint": "mosque prayer"
     }
   ]
 }
