@@ -58,7 +58,7 @@ export default function LoginPage() {
         title: 'Login Berhasil',
         description: 'Selamat datang kembali, Admin!',
       });
-      router.push('/');
+      router.push('/admin');
     }
   }, [user, isUserLoading, router, toast]);
 

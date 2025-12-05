@@ -1,0 +1,117 @@
+'use client';
+
+import { useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore } from '@/firebase/provider';
+import Link from 'next/link';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { collection } from 'firebase/firestore';
+import type { Berita } from '@/lib/data';
+import { Skeleton } from '@/components/ui/skeleton';
+import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+
+function BeritaAdminSkeleton() {
+    return (
+        <div className="space-y-4">
+            {Array.from({ length: 5 }).map((_, i) => (
+                <div key={i} className="flex items-center justify-between p-4 border rounded-lg">
+                    <div className="space-y-2">
+                        <Skeleton className="h-6 w-72" />
+                        <Skeleton className="h-4 w-48" />
+                    </div>
+                    <div className="flex gap-2">
+                        <Skeleton className="h-10 w-10" />
+                        <Skeleton className="h-10 w-10" />
+                    </div>
+                </div>
+            ))}
+        </div>
+    );
+}
+
+export default function AdminBeritaPage() {
+    const firestore = useFirestore();
+    const desaId = "Batumarta-1";
+
+    const beritaCollectionRef = useMemoFirebase(() => {
+        if (!firestore) return null;
+        return collection(firestore, 'Desa', desaId, 'Berita');
+    }, [firestore]);
+
+    const { data: newsArticles, isLoading } = useCollection<Berita>(beritaCollectionRef);
+
+  return (
+    <div className="container mx-auto px-4 md:px-6 py-12">
+      <div className="flex justify-between items-center mb-8">
+        <div>
+            <h1 className="text-3xl font-headline font-bold">Kelola Berita</h1>
+            <p className="text-muted-foreground">Tambah, edit, atau hapus artikel berita desa.</p>
+        </div>
+        <Button asChild>
+            <Link href="/admin/berita/baru">
+                <PlusCircle className="mr-2 h-4 w-4" />
+                Tambah Berita Baru
+            </Link>
+        </Button>
+      </div>
+
+      <Card>
+        <CardContent className="p-0">
+             <Table>
+                <TableHeader>
+                    <TableRow>
+                    <TableHead>Judul Berita</TableHead>
+                    <TableHead>Tanggal Publikasi</TableHead>
+                    <TableHead className="text-right">Aksi</TableHead>
+                    </TableRow>
+                </TableHeader>
+                <TableBody>
+                     {isLoading && (
+                        Array.from({ length: 5 }).map((_, i) => (
+                            <TableRow key={i}>
+                                <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                                <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                                <TableCell className="text-right">
+                                    <div className="flex gap-2 justify-end">
+                                        <Skeleton className="h-8 w-8" />
+                                        <Skeleton className="h-8 w-8" />
+                                    </div>
+                                </TableCell>
+                            </TableRow>
+                        ))
+                     )}
+                    {!isLoading && newsArticles?.map((article) => (
+                        <TableRow key={article.id}>
+                            <TableCell className="font-medium">{article.judul}</TableCell>
+                            <TableCell>
+                                {new Date(article.tanggalPublish).toLocaleDateString('id-ID', {
+                                    day: 'numeric', month: 'long', year: 'numeric'
+                                })}
+                            </TableCell>
+                            <TableCell className="text-right">
+                                <div className="flex gap-2 justify-end">
+                                    <Button variant="outline" size="icon" asChild>
+                                        <Link href={`/admin/berita/edit/${article.id}`}>
+                                            <Edit className="h-4 w-4" />
+                                        </Link>
+                                    </Button>
+                                     <Button variant="destructive" size="icon">
+                                        <Trash2 className="h-4 w-4" />
+                                    </Button>
+                                </div>
+                            </TableCell>
+                        </TableRow>
+                    ))}
+                </TableBody>
+            </Table>
+             {!isLoading && !newsArticles?.length && (
+                <div className="text-center py-16 text-muted-foreground">
+                    Belum ada berita.
+                </div>
+             )}
+        </CardContent>
+      </Card>
+    </div>
+  );
+}

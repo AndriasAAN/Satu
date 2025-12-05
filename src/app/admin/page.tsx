@@ -1,0 +1,128 @@
+'use client';
+
+import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
+import { useAuth, useUser } from '@/firebase';
+import { signOut } from 'firebase/auth';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { LogOut, Newspaper, LayoutDashboard } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import Link from 'next/link';
+import { Skeleton } from '@/components/ui/skeleton';
+
+function AdminDashboardSkeleton() {
+    return (
+        <div className="container mx-auto px-4 md:px-6 py-12">
+            <div className="flex justify-between items-center mb-8">
+                <Skeleton className="h-10 w-64" />
+                <Skeleton className="h-10 w-24" />
+            </div>
+            <Card>
+                <CardHeader>
+                    <Skeleton className="h-8 w-48 mb-2" />
+                    <Skeleton className="h-5 w-80" />
+                </CardHeader>
+                <CardContent>
+                    <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
+                        <Skeleton className="h-32 w-full rounded-lg" />
+                        <Skeleton className="h-32 w-full rounded-lg" />
+                        <Skeleton className="h-32 w-full rounded-lg" />
+                    </div>
+                </CardContent>
+            </Card>
+        </div>
+    )
+}
+
+
+export default function AdminPage() {
+  const { user, isUserLoading } = useUser();
+  const auth = useAuth();
+  const router = useRouter();
+  const { toast } = useToast();
+
+  useEffect(() => {
+    // If auth state is not loading and there is no user, redirect to login
+    if (!isUserLoading && !user) {
+      toast({
+        variant: 'destructive',
+        title: 'Akses Ditolak',
+        description: 'Anda harus login untuk mengakses halaman ini.',
+      });
+      router.push('/login');
+    }
+  }, [user, isUserLoading, router, toast]);
+
+  const handleLogout = () => {
+    signOut(auth)
+      .then(() => {
+        toast({
+          title: 'Logout Berhasil',
+          description: 'Anda telah berhasil keluar.',
+        });
+        router.push('/login');
+      })
+      .catch((error) => {
+        toast({
+          variant: 'destructive',
+          title: 'Logout Gagal',
+          description: 'Terjadi kesalahan saat mencoba keluar.',
+        });
+      });
+  };
+
+  // Show a loading state while checking for user
+  if (isUserLoading || !user) {
+    return <AdminDashboardSkeleton />;
+  }
+
+  return (
+    <div className="container mx-auto px-4 md:px-6 py-12">
+      <header className="flex justify-between items-center mb-8">
+        <h1 className="text-3xl font-headline font-bold text-primary">
+          Dashboard Admin
+        </h1>
+        <Button onClick={handleLogout} variant="outline">
+          <LogOut className="mr-2 h-4 w-4" />
+          Logout
+        </Button>
+      </header>
+      
+      <Card>
+        <CardHeader>
+          <CardTitle>Selamat Datang, {user.email || 'Admin'}</CardTitle>
+          <CardDescription>
+            Dari sini Anda dapat mengelola konten yang ada di website Desa Batumarta 1.
+          </CardDescription>
+        </CardHeader>
+        <CardContent>
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+            <Link href="/admin/berita" passHref>
+                <Card className="hover:shadow-md hover:border-primary/50 transition-all">
+                    <CardHeader className='flex-row items-center gap-4'>
+                        <Newspaper className="h-8 w-8 text-primary" />
+                        <CardTitle className="font-headline text-xl">Kelola Berita</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">Tambah, edit, atau hapus artikel berita.</p>
+                    </CardContent>
+                </Card>
+            </Link>
+             <Link href="/" target="_blank" passHref>
+                <Card className="hover:shadow-md hover:border-primary/50 transition-all">
+                    <CardHeader className='flex-row items-center gap-4'>
+                        <LayoutDashboard className="h-8 w-8 text-primary" />
+                        <CardTitle className="font-headline text-xl">Lihat Website</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">Buka halaman utama website di tab baru.</p>
+                    </CardContent>
+                </Card>
+            </Link>
+          </div>
+        </CardContent>
+      </Card>
+    </div>
+  );
+}
