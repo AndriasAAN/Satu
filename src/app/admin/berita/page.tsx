@@ -3,36 +3,33 @@
 import { useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
 import Link from 'next/link';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { collection } from 'firebase/firestore';
+import { collection, deleteDoc, doc } from 'firebase/firestore';
 import type { Berita } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlusCircle, Edit, Trash2 } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+  AlertDialogTrigger,
+} from "@/components/ui/alert-dialog"
+import { useToast } from '@/hooks/use-toast';
+import { deleteDocumentNonBlocking } from '@/firebase';
+import React from 'react';
 
-function BeritaAdminSkeleton() {
-    return (
-        <div className="space-y-4">
-            {Array.from({ length: 5 }).map((_, i) => (
-                <div key={i} className="flex items-center justify-between p-4 border rounded-lg">
-                    <div className="space-y-2">
-                        <Skeleton className="h-6 w-72" />
-                        <Skeleton className="h-4 w-48" />
-                    </div>
-                    <div className="flex gap-2">
-                        <Skeleton className="h-10 w-10" />
-                        <Skeleton className="h-10 w-10" />
-                    </div>
-                </div>
-            ))}
-        </div>
-    );
-}
 
 export default function AdminBeritaPage() {
     const firestore = useFirestore();
     const desaId = "Batumarta-1";
+    const { toast } = useToast();
 
     const beritaCollectionRef = useMemoFirebase(() => {
         if (!firestore) return null;
@@ -40,6 +37,18 @@ export default function AdminBeritaPage() {
     }, [firestore]);
 
     const { data: newsArticles, isLoading } = useCollection<Berita>(beritaCollectionRef);
+
+    const handleDelete = (articleId: string) => {
+        if (!firestore) return;
+        const docRef = doc(firestore, 'Desa', desaId, 'Berita', articleId);
+        
+        deleteDocumentNonBlocking(docRef);
+
+        toast({
+            title: "Berita Dihapus",
+            description: "Artikel berita telah berhasil dihapus.",
+        });
+    };
 
   return (
     <div className="container mx-auto px-4 md:px-6 py-12">
@@ -96,9 +105,27 @@ export default function AdminBeritaPage() {
                                             <Edit className="h-4 w-4" />
                                         </Link>
                                     </Button>
-                                     <Button variant="destructive" size="icon">
-                                        <Trash2 className="h-4 w-4" />
-                                    </Button>
+                                     <AlertDialog>
+                                        <AlertDialogTrigger asChild>
+                                            <Button variant="destructive" size="icon">
+                                                <Trash2 className="h-4 w-4" />
+                                            </Button>
+                                        </AlertDialogTrigger>
+                                        <AlertDialogContent>
+                                            <AlertDialogHeader>
+                                            <AlertDialogTitle>Anda yakin ingin menghapus?</AlertDialogTitle>
+                                            <AlertDialogDescription>
+                                                Tindakan ini tidak bisa dibatalkan. Artikel berita akan dihapus secara permanen.
+                                            </AlertDialogDescription>
+                                            </AlertDialogHeader>
+                                            <AlertDialogFooter>
+                                            <AlertDialogCancel>Batal</AlertDialogCancel>
+                                            <AlertDialogAction onClick={() => handleDelete(article.id)}>
+                                                Hapus
+                                            </AlertDialogAction>
+                                            </AlertDialogFooter>
+                                        </AlertDialogContent>
+                                    </AlertDialog>
                                 </div>
                             </TableCell>
                         </TableRow>
