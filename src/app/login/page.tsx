@@ -62,7 +62,7 @@ export default function LoginPage() {
       console.error('Login error:', error);
       let errorMessage = 'Terjadi kesalahan saat login.';
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
-        errorMessage = 'Email atau kata sandi yang Anda masukkan salah.';
+        errorMessage = 'Email atau kata sandi yang Anda masukkan salah. Pastikan akun sudah dibuat di Firebase Console.';
       }
       toast({
         variant: 'destructive',
