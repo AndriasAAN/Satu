@@ -1,12 +1,12 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/firebase';
-import { signInWithEmailAndPassword } from 'firebase/auth';
+import { useAuth, useUser } from '@/firebase';
+import { signInWithEmailAndPassword, onAuthStateChanged, AuthError } from 'firebase/auth';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -38,8 +38,10 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
+  const { user, isUserLoading } = useUser();
   const { toast } = useToast();
   const [isLoading, setIsLoading] = useState(false);
+  const [loginError, setLoginError] = useState<AuthError | null>(null);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -49,19 +51,21 @@ export default function LoginPage() {
     },
   });
 
-  const onSubmit = async (data: LoginFormValues) => {
-    setIsLoading(true);
-    try {
-      await signInWithEmailAndPassword(auth, data.email, data.password);
+  useEffect(() => {
+    // Redirect if user is already logged in
+    if (user && !isUserLoading) {
       toast({
         title: 'Login Berhasil',
         description: 'Selamat datang kembali, Admin!',
       });
-      router.push('/'); // Redirect to homepage after login
-    } catch (error: any) {
-      console.error('Login error:', error);
+      router.push('/');
+    }
+  }, [user, isUserLoading, router, toast]);
+
+  useEffect(() => {
+    if (loginError) {
       let errorMessage = 'Terjadi kesalahan saat login.';
-      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+      if (loginError.code === 'auth/user-not-found' || loginError.code === 'auth/wrong-password' || loginError.code === 'auth/invalid-credential') {
         errorMessage = 'Email atau kata sandi yang Anda masukkan salah. Pastikan akun sudah dibuat di Firebase Console.';
       }
       toast({
@@ -69,10 +73,30 @@ export default function LoginPage() {
         title: 'Login Gagal',
         description: errorMessage,
       });
-    } finally {
       setIsLoading(false);
+      setLoginError(null); // Reset error
     }
+  }, [loginError, toast]);
+
+
+  const onSubmit = async (data: LoginFormValues) => {
+    setIsLoading(true);
+    // Non-blocking sign-in attempt
+    signInWithEmailAndPassword(auth, data.email, data.password)
+      .catch((error: AuthError) => {
+        // Catch auth errors and set them to state to be handled by useEffect
+        setLoginError(error);
+      });
   };
+
+  // Prevent rendering form if user is already logged in and redirecting
+  if (isUserLoading || user) {
+      return (
+        <div className="container flex min-h-[calc(100vh-10rem)] items-center justify-center py-12">
+            <p>Memeriksa status login...</p>
+        </div>
+      );
+  }
 
   return (
     <div className="container flex min-h-[calc(100vh-10rem)] items-center justify-center py-12">
