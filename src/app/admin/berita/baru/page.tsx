@@ -23,7 +23,6 @@ const beritaSchema = z.object({
   isiBerita: z.string().min(50, { message: 'Isi berita minimal 50 karakter.' }),
   imageUrl: z.string().url({ message: 'URL gambar tidak valid.' }),
   imageDescription: z.string().min(1, { message: 'Deskripsi gambar tidak boleh kosong.' }),
-  imageHint: z.string().min(1, { message: 'Petunjuk gambar tidak boleh kosong.' }),
 });
 
 type BeritaFormValues = z.infer<typeof beritaSchema>;
@@ -43,7 +42,6 @@ export default function TambahBeritaPage() {
       isiBerita: '',
       imageUrl: '',
       imageDescription: '',
-      imageHint: '',
     },
   });
 
@@ -66,7 +64,7 @@ export default function TambahBeritaPage() {
             image: {
                 imageUrl: data.imageUrl,
                 description: data.imageDescription,
-                imageHint: data.imageHint,
+                imageHint: 'village news', // Default hint
             },
         };
 
@@ -162,19 +160,6 @@ export default function TambahBeritaPage() {
                     <FormLabel>Deskripsi Gambar</FormLabel>
                     <FormControl>
                       <Input placeholder="Contoh: Warga sedang mengikuti lomba balap karung." {...field} />
-                    </FormControl>
-                     <FormMessage />
-                  </FormItem>
-                )}
-              />
-               <FormField
-                control={form.control}
-                name="imageHint"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Petunjuk Gambar (untuk AI)</FormLabel>
-                    <FormControl>
-                      <Input placeholder="Contoh: village festival" {...field} />
                     </FormControl>
                      <FormMessage />
                   </FormItem>
