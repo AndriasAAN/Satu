@@ -1,0 +1,174 @@
+/**
+ * This ruleset governs access to the Firestore database for the Desa Batumarta 1
+ * digital platform.
+ *
+ * Core Philosophy:
+ * The security model is designed to be "public-read, admin-write". All general
+ * information about the village (news, events, services, etc.) is publicly
+
+ * readable by anyone, including unauthenticated users. However, all write
+ * operations (creating, updating, or deleting content) are strictly limited to
+ * authenticated users who are registered as administrators for the specific
+ * village ('Desa').
+ *
+ * Data Structure:
+ * All data is hierarchically organized under top-level `/Desa/{desaId}`
+ * documents. Each piece of content, such as news or gallery items, exists in a
+ * subcollection under its parent Desa. This structure provides clear,
+ * path-based security boundaries.
+ *
+ * Key Security Decisions:
+ * - Admin-Scoped Writes: A user's role as an administrator is scoped to a
+ *   specific `/Desa/{desaId}`. Admin status is determined by the existence of a
+ *   document in the `/Desa/{desaId}/Admin/{userId}` subcollection.
+ * - Public Data is Public: All collections containing public-facing content
+ *   (Desa, Berita, Galeri, LayananPublik, UMKM, Event) are fully readable
+ *   to facilitate easy data retrieval for the website.
+ * - Admin Collection is Private: The list of administrators (`/Admin`
+ *   subcollection) is not publicly readable. It can only be accessed by other
+ *   administrators of the same village to prevent user enumeration.
+ * - Self-Deletion Prevention: An administrator is explicitly prevented from
+ *   deleting their own admin document to avoid accidental lockouts.
+ *
+ * Denormalization for Authorization:
+ * To ensure fast and secure authorization checks, the `desaId` from the parent
+ * village is denormalized (copied) onto every document in its subcollections.
+ * This allows rules to verify a document's context without performing costly
+ * cross-document `get()` calls for every rule evaluation. Admin checks are
+ * performed using a single, efficient `exists()` call to the admin subcollection.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    // Helper functions to improve readability and reuse of logic.
+    
+    /**
+     * Checks if the current user is authenticated.
+     */
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    /**
+     * Checks if the current user is a registered administrator for a specific Desa.
+     * This is the core authorization check for all write operations.
+     * @param desaId The ID of the village to check for admin privileges.
+     */
+    function isAdmin(desaId) {
+      return isSignedIn() && exists(/databases/$(database)/documents/Desa/$(desaId)/Admin/$(request.auth.uid));
+    }
+
+    /**
+     * @description Rules for the main Desa (village) documents.
+     * @path        /Desa/{desaId}
+     * @allow       (get) Anyone can read a village's profile.
+     * @allow       (update) An authenticated admin of this Desa can update it.
+     * @deny        (update) A non-admin user cannot update a village profile.
+     * @deny        (create) An admin from a different Desa cannot create a document here.
+     * @principle   Public read access for general information, with writes restricted to authorized administrators.
+     */
+    match /Desa/{desaId} {
+      allow get, list: if true;
+      allow create, update: if isAdmin(desaId);
+      allow delete: if isAdmin(desaId) && resource != null;
+    }
+
+    /**
+     * @description Rules for Berita (News) documents, which are subcollections of a Desa.
+     * @path        /Desa/{desaId}/Berita/{beritaId}
+     * @allow       (get) Anyone can read a news article.
+     * @allow       (create) An admin of the parent Desa can create a news article.
+     * @deny        (create) A user who is not an admin cannot create an article.
+     * @deny        (update) An admin cannot change the `desaId` of an existing article.
+     * @principle   Enforces that content is publicly readable but can only be managed by admins of the parent Desa, ensuring relational integrity.
+     */
+    match /Desa/{desaId}/Berita/{beritaId} {
+      allow get, list: if true;
+      allow create: if isAdmin(desaId) && request.resource.data.desaId == desaId;
+      allow update: if isAdmin(desaId) && resource != null && request.resource.data.desaId == resource.data.desaId;
+      allow delete: if isAdmin(desaId) && resource != null;
+    }
+
+    /**
+     * @description Rules for Galeri (Gallery) documents, which are subcollections of a Desa.
+     * @path        /Desa/{desaId}/Galeri/{galeriId}
+     * @allow       (get) Anyone can view a gallery item.
+     * @allow       (create) An admin of the parent Desa can add a new gallery item.
+     * @deny        (create) An anonymous user cannot add a gallery item.
+     * @deny        (update) An admin cannot change the `desaId` of an existing gallery item.
+     * @principle   Enforces that content is publicly readable but can only be managed by admins of the parent Desa, ensuring relational integrity.
+     */
+    match /Desa/{desaId}/Galeri/{galeriId} {
+      allow get, list: if true;
+      allow create: if isAdmin(desaId) && request.resource.data.desaId == desaId;
+      allow update: if isAdmin(desaId) && resource != null && request.resource.data.desaId == resource.data.desaId;
+      allow delete: if isAdmin(desaId) && resource != null;
+    }
+
+    /**
+     * @description Rules for LayananPublik (Public Service) documents, which are subcollections of a Desa.
+     * @path        /Desa/{desaId}/LayananPublik/{layananPublikId}
+     * @allow       (get) Anyone can read about a public service.
+     * @allow       (create) An admin of the parent Desa can add a new public service.
+     * @deny        (create) An admin for another Desa cannot create a service here.
+     * @deny        (update) An admin cannot change the `desaId` of an existing service.
+     * @principle   Enforces that content is publicly readable but can only be managed by admins of the parent Desa, ensuring relational integrity.
+     */
+    match /Desa/{desaId}/LayananPublik/{layananPublikId} {
+      allow get, list: if true;
+      allow create: if isAdmin(desaId) && request.resource.data.desaId == desaId;
+      allow update: if isAdmin(desaId) && resource != null && request.resource.data.desaId == resource.data.desaId;
+      allow delete: if isAdmin(desaId) && resource != null;
+    }
+
+    /**
+     * @description Rules for UMKM (local business) documents, which are subcollections of a Desa.
+     * @path        /Desa/{desaId}/UMKM/{umkmId}
+     * @allow       (get) Anyone can view a UMKM listing.
+     * @allow       (create) An admin of the parent Desa can add a new UMKM listing.
+     * @deny        (create) A regular authenticated user cannot create a listing.
+     * @deny        (update) An admin cannot change the `desaId` of an existing listing.
+     * @principle   Enforces that content is publicly readable but can only be managed by admins of the parent Desa, ensuring relational integrity.
+     */
+    match /Desa/{desaId}/UMKM/{umkmId} {
+      allow get, list: if true;
+      allow create: if isAdmin(desaId) && request.resource.data.desaId == desaId;
+      allow update: if isAdmin(desaId) && resource != null && request.resource.data.desaId == resource.data.desaId;
+      allow delete: if isAdmin(desaId) && resource != null;
+    }
+
+    /**
+     * @description Rules for Event documents, which are subcollections of a Desa.
+     * @path        /Desa/{desaId}/Event/{eventId}
+     * @allow       (get) Anyone can view event details.
+     * @allow       (create) An admin of the parent Desa can create a new event.
+     * @deny        (create) An anonymous user cannot create an event.
+     * @deny        (update) An admin cannot change the `desaId` of an existing event.
+     * @principle   Enforces that content is publicly readable but can only be managed by admins of the parent Desa, ensuring relational integrity.
+     */
+    match /Desa/{desaId}/Event/{eventId} {
+      allow get, list: if true;
+      allow create: if isAdmin(desaId) && request.resource.data.desaId == desaId;
+      allow update: if isAdmin(desaId) && resource != null && request.resource.data.desaId == resource.data.desaId;
+      allow delete: if isAdmin(desaId) && resource != null;
+    }
+
+    /**
+     * @description Rules for Admin documents. This is a protected collection.
+     * @path        /Desa/{desaId}/Admin/{adminId}
+     * @allow       (list) An admin of this Desa can see the list of other admins.
+     * @allow       (delete) An admin can remove another admin from the same Desa.
+     * @deny        (get) A non-admin cannot read an admin's document.
+     * @deny        (list) The public cannot list the administrators.
+     * @deny        (delete) An admin cannot delete their own admin record.
+     * @principle   Restricts access to admins of the same Desa to prevent enumeration and provides a safeguard against self-deletion.
+     */
+    match /Desa/{desaId}/Admin/{adminId} {
+      allow get, list: if isAdmin(desaId);
+      allow create: if isAdmin(desaId) && request.resource.data.id == adminId && request.resource.data.desaId == desaId;
+      allow update: if isAdmin(desaId) && resource != null && request.resource.data.id == resource.data.id && request.resource.data.desaId == resource.data.desaId;
+      allow delete: if isAdmin(desaId) && resource != null && request.auth.uid != adminId;
+    }
+  }
+}
