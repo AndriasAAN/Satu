@@ -64,7 +64,7 @@ export default function TambahBeritaPage() {
             image: {
                 imageUrl: data.imageUrl,
                 description: data.imageDescription,
-                imageHint: 'village news', // Default hint
+                imageHint: 'village news',
             },
         };
 
@@ -80,13 +80,14 @@ export default function TambahBeritaPage() {
         router.push('/admin/berita');
         router.refresh(); // To see the new data
 
-    } catch (error) {
+    } catch (error: any) {
         console.error("Error adding document: ", error);
         toast({
             variant: 'destructive',
             title: 'Gagal Menyimpan',
-            description: 'Terjadi kesalahan saat menyimpan berita. Silakan coba lagi.',
+            description: error.message || 'Terjadi kesalahan saat menyimpan berita. Periksa kembali izin Anda.',
         });
+    } finally {
         setIsSubmitting(false);
     }
   };
