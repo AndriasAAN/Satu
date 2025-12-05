@@ -58,6 +58,9 @@ export function Footer() {
            <div className="md:col-span-3">
             <h4 className="font-semibold tracking-wide text-primary">Admin Website</h4>
             <p className="mt-4 text-sm">Andrias AAN Setiawan</p>
+            <Link href="/login" className="text-sm text-muted-foreground hover:text-primary transition-colors mt-2 inline-block">
+                Admin Login
+            </Link>
           </div>
         </div>
         <div className="mt-10 border-t border-border pt-6 text-center text-sm text-muted-foreground">
