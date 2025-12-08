@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -102,7 +103,7 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
     );
   };
 
-  const isUploaded = !!initialUrl || (imageUrl && !file);
+  const isUploaded = !!imageUrl && !file && !isUploading;
 
   return (
     <div className="space-y-4">
@@ -140,6 +141,7 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
               accept="image/png, image/jpeg, image/webp"
               onChange={handleFileChange}
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
+              disabled={isUploading}
             />
           </div>
         )}
@@ -166,7 +168,7 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
         </div>
       )}
 
-       {isUploaded && !isUploading && (
+       {isUploaded && (
           <p className="text-sm text-green-600 flex items-center gap-2 justify-center">
             <CheckCircle className="h-4 w-4" /> Gambar siap digunakan.
           </p>
