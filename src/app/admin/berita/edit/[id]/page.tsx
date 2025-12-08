@@ -1,25 +1,26 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter, useParams } from 'next/navigation';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, useFirebaseApp } from '@/firebase';
 import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
-import { getStorage, ref, deleteObject } from 'firebase/storage';
+import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Loader2, Save } from 'lucide-react';
+import { ArrowLeft, Loader2, Save, UploadCloud, XCircle, CheckCircle, Image as ImageIcon } from 'lucide-react';
 import Link from 'next/link';
 import type { Berita } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ImageUploader } from '@/components/ImageUploader';
+import { Progress } from '@/components/ui/progress';
+import { Label } from "@/components/ui/label"
 
 const beritaSchema = z.object({
   judul: z.string().min(10, { message: 'Judul berita minimal 10 karakter.' }),
@@ -73,11 +74,18 @@ export default function EditBeritaPage() {
   const router = useRouter();
   const params = useParams();
   const firestore = useFirestore();
+  const app = useFirebaseApp();
+  const storage = getStorage(app);
   const { toast } = useToast();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [oldImageUrl, setOldImageUrl] = useState<string | null>(null);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [newImagePreview, setNewImagePreview] = useState<string | null>(null);
+  const [newImageFile, setNewImageFile] = useState<File | null>(null);
+  const [error, setError] = useState<string | null>(null);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const desaId = "Batumarta-1";
   const articleId = params.id as string;
@@ -99,50 +107,95 @@ export default function EditBeritaPage() {
     },
     mode: 'onChange',
   });
+  
+  const oldImageUrl = form.watch('imageUrl');
 
   useEffect(() => {
     if (article) {
-      const initialValues = {
+      form.reset({
         judul: article.judul,
         isiBerita: article.isiBerita,
         imageUrl: article.image.imageUrl,
         imageDescription: article.image.description,
-      };
-      form.reset(initialValues);
-      setOldImageUrl(initialValues.imageUrl);
+      });
     }
   }, [article, form]);
+  
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) { // 5MB limit
+      setError('Ukuran file tidak boleh lebih dari 5MB.');
+      return;
+    }
+    setError(null);
+    setNewImageFile(file);
+    setNewImagePreview(URL.createObjectURL(file));
+  };
+  
+  const handleUpload = () => {
+    if (!newImageFile) return;
+
+    setIsUploading(true);
+    setUploadProgress(0);
+
+    const storageRef = ref(storage, `berita/${articleId}/gambarUtama_${Date.now()}`);
+    const uploadTask = uploadBytesResumable(storageRef, newImageFile);
+
+    uploadTask.on(
+      'state_changed',
+      (snapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        setUploadProgress(progress);
+      },
+      (uploadError) => {
+        console.error("Upload error:", uploadError);
+        setError('Gagal mengunggah gambar. Silakan coba lagi.');
+        setIsUploading(false);
+        setUploadProgress(null);
+      },
+      () => {
+        getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+          form.setValue('imageUrl', downloadURL, { shouldValidate: true });
+          setNewImagePreview(null);
+          setNewImageFile(null);
+          setIsUploading(false);
+          setUploadProgress(null);
+          toast({
+            title: 'Berhasil!',
+            description: 'Gambar baru telah diunggah. Jangan lupa simpan perubahan.',
+          });
+        });
+      }
+    );
+  };
 
   const deleteOldImage = async (imageUrl: string | null) => {
     if (!imageUrl || !imageUrl.includes('firebasestorage.googleapis.com')) {
-      return; // Not a Firebase Storage URL, do nothing
+      return;
     }
     try {
-      const storage = getStorage();
       const imageRef = ref(storage, imageUrl);
       await deleteObject(imageRef);
     } catch (error: any) {
-      // Don't block the UI for this, just log it.
-      console.error("Gagal menghapus gambar lama:", error);
       if (error.code !== 'storage/object-not-found') {
-        toast({
-            variant: 'destructive',
-            title: 'Gagal Menghapus Gambar Lama',
-            description: 'Gambar lama tidak dapat dihapus, namun berita tetap diperbarui. Anda bisa menghapusnya manual di Firebase Storage.'
-        })
+        console.error("Gagal menghapus gambar lama:", error);
       }
     }
-  }
+  };
 
   const onSubmit = async (data: BeritaFormValues) => {
     if (!beritaDocRef) return;
 
     setIsSubmitting(true);
+    const originalImageUrl = article?.image.imageUrl;
+    const newImageUrl = data.imageUrl;
+
     try {
-      const newImageUrl = data.imageUrl;
-      // Check if the image was changed
-      if (oldImageUrl && newImageUrl !== oldImageUrl) {
-        await deleteOldImage(oldImageUrl);
+      // If the image URL has changed, it means a new image was uploaded and set.
+      if (newImageUrl !== originalImageUrl) {
+        await deleteOldImage(originalImageUrl || null);
       }
 
       const updatedArticle = {
@@ -240,27 +293,6 @@ export default function EditBeritaPage() {
               
               <FormField
                 control={form.control}
-                name="imageUrl"
-                render={() => (
-                  <FormItem>
-                    <FormLabel>Gambar Utama</FormLabel>
-                    <FormControl>
-                      <ImageUploader
-                        folder={`berita/${articleId}`}
-                        onUploading={setIsUploading}
-                        onUploadSuccess={(url) => {
-                          form.setValue('imageUrl', url, { shouldValidate: true });
-                        }}
-                        initialUrl={form.getValues('imageUrl')}
-                      />
-                    </FormControl>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-
-              <FormField
-                control={form.control}
                 name="imageDescription"
                 render={({ field }) => (
                   <FormItem>
@@ -272,6 +304,61 @@ export default function EditBeritaPage() {
                   </FormItem>
                 )}
               />
+              
+              {/* Image Upload Section */}
+              <div className="space-y-4 rounded-lg border p-4">
+                  <FormLabel className="text-base font-semibold">Gambar Utama</FormLabel>
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
+                    
+                    <div className='space-y-2'>
+                        <p className="text-sm font-medium">Gambar Saat Ini:</p>
+                        {oldImageUrl ? (
+                            <img src={oldImageUrl} alt="Gambar utama saat ini" className="rounded-md object-cover w-full aspect-video border" />
+                        ) : (
+                            <div className="aspect-video w-full flex items-center justify-center bg-muted rounded-md">
+                                <p className="text-muted-foreground text-sm">Tidak ada gambar.</p>
+                            </div>
+                        )}
+                    </div>
+                    
+                    <div className='space-y-4'>
+                        <div>
+                           <Label htmlFor='file-upload' className="text-sm font-medium">Pilih Foto Baru:</Label>
+                           <Input
+                              id="file-upload"
+                              ref={fileInputRef}
+                              type="file"
+                              accept="image/png, image/jpeg, image/webp"
+                              onChange={handleFileChange}
+                              disabled={isUploading}
+                              className="mt-2"
+                            />
+                        </div>
+
+                        {newImagePreview && (
+                            <div className='space-y-2'>
+                                <p className="text-sm font-medium">Pratinjau Baru:</p>
+                                <img src={newImagePreview} alt="Pratinjau gambar baru" className="rounded-md object-cover w-full aspect-video border" />
+                                <Button onClick={handleUpload} disabled={isUploading || isSubmitting} className="w-full">
+                                    {isUploading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Mengunggah...</> : <><UploadCloud className="mr-2 h-4 w-4" /> Unggah & Ganti Gambar</>}
+                                </Button>
+                            </div>
+                        )}
+                        
+                        {isUploading && uploadProgress !== null && (
+                            <div className="space-y-2">
+                                <Progress value={uploadProgress} />
+                                <p className="text-sm text-muted-foreground text-center">
+                                    Mengunggah... {uploadProgress.toFixed(0)}%
+                                </p>
+                            </div>
+                        )}
+                        {error && <p className="text-sm text-destructive">{error}</p>}
+                    </div>
+
+                  </div>
+              </div>
+
               <div className="flex justify-end">
                 <Button type="submit" disabled={isSubmitting || isUploading}>
                   {isSubmitting ? (
@@ -294,3 +381,5 @@ export default function EditBeritaPage() {
     </div>
   );
 }
+
+    
