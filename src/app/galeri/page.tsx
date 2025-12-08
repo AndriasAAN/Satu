@@ -1,8 +1,10 @@
 "use client";
 
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import Image from "next/image";
-import { galleryImages as initialGalleryImages } from "@/lib/data";
+import { useCollection, useMemoFirebase } from '@/firebase';
+import { useFirestore } from '@/firebase/provider';
+import { collection } from 'firebase/firestore';
 import {
   Card,
   CardContent,
@@ -16,20 +18,46 @@ import {
   DialogClose,
   DialogTitle,
 } from "@/components/ui/dialog";
-import { X, ChevronLeft, ChevronRight } from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 
 type GalleryImage = {
   id: string;
-  imageUrl: string;
-  description: string;
-  imageHint: string;
+  judul: string;
+  deskripsi: string;
+  urlMedia: string;
+  tipeMedia: string;
+  tanggalUnggah: string;
+  desaId: string;
 };
+
+function GallerySkeleton() {
+    return (
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            {Array.from({ length: 8 }).map((_, index) => (
+                <Card key={index}>
+                    <Skeleton className="aspect-video w-full" />
+                    <CardFooter className="p-4">
+                        <Skeleton className="h-4 w-full" />
+                    </CardFooter>
+                </Card>
+            ))}
+        </div>
+    )
+}
 
 export default function GaleriPage() {
   const [selectedIndex, setSelectedIndex] = useState<number | null>(null);
-  // Initialize with initial data to prevent hydration mismatch
-  const [galleryImages, setGalleryImages] = useState<GalleryImage[]>(initialGalleryImages);
+  const firestore = useFirestore();
+  const desaId = "Batumarta-1";
+
+  const galeriCollectionRef = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return collection(firestore, 'Desa', desaId, 'Galeri');
+  }, [firestore]);
+
+  const { data: galleryImages, isLoading } = useCollection<GalleryImage>(galeriCollectionRef);
 
   const openModal = (index: number) => {
     setSelectedIndex(index);
@@ -40,7 +68,7 @@ export default function GaleriPage() {
   };
 
   const handleNext = () => {
-    if (selectedIndex !== null) {
+    if (selectedIndex !== null && galleryImages) {
       setSelectedIndex((prevIndex) =>
         prevIndex === null ? 0 : (prevIndex + 1) % galleryImages.length
       );
@@ -48,14 +76,14 @@ export default function GaleriPage() {
   };
 
   const handlePrevious = () => {
-    if (selectedIndex !== null) {
+    if (selectedIndex !== null && galleryImages) {
       setSelectedIndex((prevIndex) =>
         prevIndex === null ? 0 : (prevIndex - 1 + galleryImages.length) % galleryImages.length
       );
     }
   };
   
-  const selectedImage = selectedIndex !== null ? galleryImages[selectedIndex] : null;
+  const selectedImage = selectedIndex !== null && galleryImages ? galleryImages[selectedIndex] : null;
 
   return (
     <div className="container mx-auto px-4 md:px-6 py-12 md:py-20">
@@ -69,7 +97,9 @@ export default function GaleriPage() {
         </p>
       </div>
 
-      {galleryImages.length > 0 ? (
+      {isLoading && <GallerySkeleton />}
+      
+      {!isLoading && galleryImages && galleryImages.length > 0 ? (
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
           {galleryImages.map((image, index) => (
             <Card
@@ -80,50 +110,47 @@ export default function GaleriPage() {
                 <button
                   onClick={() => openModal(index)}
                   className="relative aspect-video w-full block"
-                  aria-label={`Lihat gambar ${image.description} lebih besar`}
+                  aria-label={`Lihat gambar ${image.deskripsi} lebih besar`}
                 >
-                  <Image
-                    src={image.imageUrl}
-                    alt={image.description}
-                    fill
-                    className="object-cover transition-transform duration-300 group-hover:scale-105"
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    data-ai-hint={image.imageHint}
+                  <img
+                    src={image.urlMedia}
+                    alt={image.deskripsi}
+                    className="object-cover w-full h-full transition-transform duration-300 group-hover:scale-105"
                   />
                 </button>
               </CardContent>
               <CardFooter className="p-4">
                 <CardDescription className="text-sm">
-                  {image.description}
+                  {image.judul}
                 </CardDescription>
               </CardFooter>
             </Card>
           ))}
         </div>
       ) : (
-        <div className="text-center py-16">
-          <p className="text-muted-foreground">
-            Galeri masih kosong.
-          </p>
-        </div>
+        !isLoading && (
+            <div className="text-center py-16">
+            <p className="text-muted-foreground">
+                Galeri masih kosong.
+            </p>
+            </div>
+        )
       )}
 
       {selectedImage && (
         <Dialog open={selectedIndex !== null} onOpenChange={(isOpen) => !isOpen && closeModal()}>
           <DialogOverlay className="bg-black/80" />
           <DialogContent className="max-w-5xl w-full p-2 bg-transparent border-0 shadow-none flex items-center justify-center">
-             <DialogTitle className="sr-only">{selectedImage.description}</DialogTitle>
+             <DialogTitle className="sr-only">{selectedImage.deskripsi}</DialogTitle>
             <div className="relative aspect-video w-full max-w-4xl">
-              <Image
-                src={selectedImage.imageUrl}
-                alt={selectedImage.description}
-                fill
-                className="object-contain"
-                data-ai-hint={selectedImage.imageHint}
+              <img
+                src={selectedImage.urlMedia}
+                alt={selectedImage.deskripsi}
+                className="object-contain w-full h-full"
               />
             </div>
             <p className="absolute bottom-4 left-1/2 -translate-x-1/2 text-center text-white mt-2 bg-black/50 p-2 rounded-lg text-sm">
-              {selectedImage.description}
+              {selectedImage.judul}
             </p>
              <DialogClose asChild>
                 <button 

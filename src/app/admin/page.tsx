@@ -6,7 +6,7 @@ import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LogOut, Newspaper, LayoutDashboard } from 'lucide-react';
+import { LogOut, Newspaper, LayoutDashboard, GalleryHorizontal, Store } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -106,6 +106,28 @@ export default function AdminPage() {
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground">Tambah, edit, atau hapus artikel berita.</p>
+                    </CardContent>
+                </Card>
+            </Link>
+            <Link href="/admin/galeri" passHref>
+                <Card className="hover:shadow-md hover:border-primary/50 transition-all">
+                    <CardHeader className='flex-row items-center gap-4'>
+                        <GalleryHorizontal className="h-8 w-8 text-primary" />
+                        <CardTitle className="font-headline text-xl">Kelola Galeri</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">Tambah atau hapus foto di galeri kegiatan.</p>
+                    </CardContent>
+                </Card>
+            </Link>
+            <Link href="/admin/umkm" passHref>
+                <Card className="hover:shadow-md hover:border-primary/50 transition-all">
+                    <CardHeader className='flex-row items-center gap-4'>
+                        <Store className="h-8 w-8 text-primary" />
+                        <CardTitle className="font-headline text-xl">Kelola UMKM</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">Kelola daftar usaha unggulan desa.</p>
                     </CardContent>
                 </Card>
             </Link>

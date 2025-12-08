@@ -224,6 +224,27 @@
         "desaId": {
           "type": "string",
           "description": "Reference to Desa. (Relationship: Desa 1:N UMKM)"
+        },
+        "image": {
+          "type": "object",
+          "description": "Image associated with the UMKM.",
+          "properties": {
+            "imageUrl": {
+              "type": "string",
+              "format": "uri"
+            },
+            "description": {
+              "type": "string"
+            },
+            "imageHint": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "imageUrl",
+            "description",
+            "imageHint"
+          ]
         }
       },
       "required": [
@@ -233,7 +254,8 @@
         "bidangUsaha",
         "alamat",
         "kontak",
-        "desaId"
+        "desaId",
+        "image"
       ]
     },
     "Admin": {
