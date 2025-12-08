@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -150,7 +151,7 @@ export default function AdminGaleriPage() {
           </div>
         </CardContent>
         <CardFooter>
-            <Button onClick={handleAddImage} disabled={isUploading || isSubmitting}>
+            <Button onClick={handleAddImage} disabled={isUploading || isSubmitting || !newImageUrl}>
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Tambahkan ke Galeri
             </Button>
@@ -202,3 +203,4 @@ export default function AdminGaleriPage() {
     </div>
   );
 }
+
