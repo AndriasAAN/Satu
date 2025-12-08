@@ -51,6 +51,13 @@ service cloud.firestore {
     }
 
     /**
+     * Checks if the current user is the author of the document.
+     */
+    function isAuthor() {
+      return request.auth.token.email == resource.data.penulis;
+    }
+
+    /**
      * Checks if the current user is a registered administrator for a specific Desa.
      * This is the core authorization check for all write operations.
      * @param desaId The ID of the village to check for admin privileges.
@@ -77,17 +84,15 @@ service cloud.firestore {
     /**
      * @description Rules for Berita (News) documents, which are subcollections of a Desa.
      * @path        /Desa/{desaId}/Berita/{beritaId}
-     * @allow       (get) Anyone can read a news article.
-     * @allow       (create) An admin of the parent Desa can create a news article.
-     * @deny        (create) A user who is not an admin cannot create an article.
-     * @deny        (update) An admin cannot change the `desaId` of an existing article.
-     * @principle   Enforces that content is publicly readable but can only be managed by admins of the parent Desa, ensuring relational integrity.
+     * @allow       (get, list) Anyone can read news articles.
+     * @allow       (create) Any signed-in user can create a news article.
+     * @allow       (update, delete) Only the author of the article can update or delete it.
+     * @principle   Enforces public read, authenticated-write, and author-only modification.
      */
     match /Desa/{desaId}/Berita/{beritaId} {
       allow get, list: if true;
-      allow create: if isAdmin(desaId) && request.resource.data.desaId == desaId;
-      allow update: if isAdmin(desaId) && resource != null && request.resource.data.desaId == resource.data.desaId;
-      allow delete: if isAdmin(desaId) && resource != null;
+      allow create: if isSignedIn() && request.resource.data.desaId == desaId;
+      allow update, delete: if isSignedIn() && isAuthor();
     }
 
     /**
