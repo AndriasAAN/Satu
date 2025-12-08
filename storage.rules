@@ -4,43 +4,40 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     
-    // Default: Allow public read access to all files for simplicity.
-    // For production, you might want to restrict this further.
+    // Default: Izinkan akses baca publik ke semua file agar gambar
+    // dapat ditampilkan di website tanpa otentikasi.
     match /{allPaths=**} {
       allow read;
     }
     
-    // Rules for 'berita' folder and any of its subdirectories.
-    // Allows authenticated users to write image files under 5MB.
-    // The {allPaths=**} wildcard is crucial for allowing uploads to subfolders 
-    // like /berita/{articleId}/image.jpg
-    match /berita/{allPaths=**} {
+    // Aturan untuk folder 'berita' dan semua sub-foldernya.
+    // Mengizinkan pengguna terotentikasi untuk menulis (mengunggah) file gambar
+    // di bawah 5MB. Pola {articleId} memastikan file terorganisir per artikel.
+    match /berita/{articleId}/{allPaths=**} {
       allow write: if request.auth != null
                    && request.resource.contentType.matches('image/(jpeg|png|webp)')
                    && request.resource.size < 5 * 1024 * 1024;
     }
 
-    // Rules for 'galeri' folder and any of its subdirectories.
-    // Same flexible rules as the 'berita' folder.
+    // Aturan untuk folder 'galeri'.
+    // Sama seperti 'berita', mengizinkan admin mengunggah gambar.
     match /galeri/{allPaths=**} {
        allow write: if request.auth != null
                    && request.resource.contentType.matches('image/(jpeg|png|webp)')
                    && request.resource.size < 5 * 1024 * 1024;
     }
     
-    // Rules for 'umkm' folder and any of its subdirectories.
-    // Same flexible rules.
+    // Aturan untuk folder 'umkm'.
+    // Sama seperti 'berita', mengizinkan admin mengunggah gambar produk.
     match /umkm/{allPaths=**} {
        allow write: if request.auth != null
                    && request.resource.contentType.matches('image/(jpeg|png|webp)')
                    && request.resource.size < 5 * 1024 * 1024;
     }
     
-    // Example for user-specific folders (good practice for user profile pictures).
-    // Allows a user to write only to their own designated folder.
+    // Aturan untuk folder spesifik pengguna (contoh: foto profil).
     match /users/{userId}/{allPaths=**} {
       allow write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }
-

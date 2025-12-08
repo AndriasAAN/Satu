@@ -73,12 +73,15 @@ export default function EditBeritaPage() {
   const params = useParams();
   const firestore = useFirestore();
   const app = useFirebaseApp();
-  const storage = getStorage(app);
+  // Gunakan storage dari app untuk memastikan konfigurasi retry diterapkan
+  const storage = getStorage(app); 
   const { toast } = useToast();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
-  const [newlyUploadedUrl, setNewlyUploadedUrl] = useState<string | null>(null);
+  
+  // State untuk menyimpan URL gambar lama saat gambar baru diunggah
+  const [oldImageUrl, setOldImageUrl] = useState<string | null>(null);
 
   const desaId = "Batumarta-1";
   const articleId = params.id as string;
@@ -109,20 +112,31 @@ export default function EditBeritaPage() {
         imageUrl: article.image.imageUrl,
         imageDescription: article.image.description,
       });
+      // Simpan URL gambar awal jika belum ada yang disimpan
+      if (!oldImageUrl) {
+        setOldImageUrl(article.image.imageUrl);
+      }
     }
-  }, [article, form]);
+  }, [article, form, oldImageUrl]);
   
   const deleteOldImage = async (imageUrl: string | null) => {
+    // Hanya hapus jika URL valid dan berasal dari Firebase Storage
     if (!imageUrl || !imageUrl.includes('firebasestorage.googleapis.com')) {
       return;
     }
     try {
       const imageRef = ref(storage, imageUrl);
       await deleteObject(imageRef);
+      console.log("Gambar lama berhasil dihapus:", imageUrl);
     } catch (error: any) {
-      // It's okay if the object doesn't exist, we just don't want to fail the whole operation
+      // Tidak apa-apa jika objek tidak ditemukan (mungkin sudah dihapus)
       if (error.code !== 'storage/object-not-found') {
         console.error("Gagal menghapus gambar lama:", error);
+        toast({
+          variant: "destructive",
+          title: "Gagal Menghapus Gambar Lama",
+          description: "Gambar baru disimpan, tapi gambar lama gagal dihapus."
+        });
       }
     }
   };
@@ -131,8 +145,10 @@ export default function EditBeritaPage() {
     if (!beritaDocRef) return;
 
     setIsSubmitting(true);
-    const originalImageUrl = article?.image.imageUrl;
+    
+    // Cek apakah URL gambar berubah
     const newImageUrl = data.imageUrl;
+    const isImageChanged = newImageUrl !== oldImageUrl;
 
     try {
       const updatedArticle = {
@@ -148,9 +164,9 @@ export default function EditBeritaPage() {
 
       await updateDoc(beritaDocRef, updatedArticle);
 
-      // If a new image was uploaded and the URL is different, delete the old one after successful update
-      if (newlyUploadedUrl && newImageUrl !== originalImageUrl) {
-        await deleteOldImage(originalImageUrl || null);
+      // Jika gambar berubah, hapus gambar lama SETELAH update Firestore berhasil
+      if (isImageChanged) {
+        await deleteOldImage(oldImageUrl);
       }
 
       toast({
@@ -239,20 +255,18 @@ export default function EditBeritaPage() {
                 render={() => (
                     <FormItem>
                         <FormLabel>Gambar Utama</FormLabel>
-                         {article.image.imageUrl && !newlyUploadedUrl && (
-                            <div className="mb-4">
-                                <p className="text-sm font-medium mb-2">Gambar Saat Ini:</p>
-                                <img src={article.image.imageUrl} alt="Gambar utama saat ini" className="rounded-md object-cover w-full max-w-sm border" />
-                            </div>
-                        )}
                         <FormControl>
                             <ImageUploader 
+                                // Path di storage, menggunakan articleId untuk mengelompokkan gambar
+                                folder={`berita/${articleId}`}
                                 onUploadSuccess={(url) => {
+                                    // Simpan URL lama sebelum memperbarui form
+                                    setOldImageUrl(form.getValues('imageUrl'));
                                     form.setValue('imageUrl', url, { shouldValidate: true });
-                                    setNewlyUploadedUrl(url);
                                 }}
                                 onUploading={setIsUploading}
-                                folder={`berita/${articleId}`}
+                                // Kirim URL gambar saat ini untuk ditampilkan sebagai pratinjau awal
+                                initialImageUrl={form.getValues('imageUrl')}
                             />
                         </FormControl>
                         <FormMessage />
