@@ -56,7 +56,7 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'httpshttps',
+        protocol: 'https',
         hostname: 'radarpalembang.bacakoran.co',
         port: '',
         pathname: '/**',
