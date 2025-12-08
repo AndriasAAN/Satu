@@ -30,6 +30,14 @@ const findImage = (id: string) => {
 
 export const beritaSeedData: Omit<Berita, 'id'>[] = [
     {
+      judul: "Camat Lubuk Raja Lakukan Monitoring dan Evaluasi Pembangunan Desa",
+      isiBerita: "Camat Lubuk Raja, Bapak Yantori, S.E., melaksanakan kegiatan monitoring dan evaluasi (Monev) terhadap pelaksanaan pembangunan fisik yang menggunakan Dana Desa (DD) tahap I tahun 2025 di Desa Batumarta 1. Kegiatan ini bertujuan untuk memastikan pembangunan berjalan sesuai rencana, tepat sasaran, dan berkualitas. Beliau juga berdialog dengan perangkat desa dan warga untuk menyerap aspirasi terkait pembangunan.",
+      tanggalPublish: "2024-07-22T10:00:00Z",
+      penulis: "Admin Desa",
+      desaId: "Batumarta-1",
+      image: findImage('news-camat-monev')
+    },
+    {
       judul: "Desa Batumarta 1 Gelar Class Balita untuk Tumbuh Kembang Anak",
       isiBerita: "Dalam rangka meningkatkan kualitas tumbuh kembang anak usia dini, PKK Desa Batumarta 1 menyelenggarakan 'Class Balita'. Kegiatan ini diisi dengan permainan edukatif, pemeriksaan kesehatan ringan, dan penyuluhan gizi bagi para orang tua. Antusiasme warga sangat tinggi, menunjukkan kesadaran akan pentingnya pendidikan dan kesehatan anak sejak dini.",
       tanggalPublish: "2024-07-21T10:00:00Z",
