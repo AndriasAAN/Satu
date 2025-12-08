@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useDoc, useMemoFirebase } from '@/firebase';
@@ -40,11 +41,12 @@ function BeritaDetailSkeleton() {
 export default function BeritaDetailPage({ params }: { params: { id: string } }) {
   const firestore = useFirestore();
   const desaId = "Batumarta-1";
+  const articleId = params.id;
 
   const beritaDocRef = useMemoFirebase(() => {
-    if (!firestore || !params.id) return null;
-    return doc(firestore, 'Desa', desaId, 'Berita', params.id);
-  }, [firestore, params.id]);
+    if (!firestore || !articleId) return null;
+    return doc(firestore, 'Desa', desaId, 'Berita', articleId);
+  }, [firestore, articleId]);
 
   const { data: article, isLoading, error } = useDoc<Berita>(beritaDocRef);
 
