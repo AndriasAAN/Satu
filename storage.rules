@@ -4,40 +4,43 @@ rules_version = '2';
 service firebase.storage {
   match /b/{bucket}/o {
     
-    // Default: Allow public read access to all files
+    // Default: Allow public read access to all files for simplicity.
+    // For production, you might want to restrict this further.
     match /{allPaths=**} {
       allow read;
     }
     
-    // Rules for 'berita' folder and its subdirectories
-    // Only authenticated users can upload files.
-    // Files must be of type image/jpeg, image/png, or image/webp.
-    // File size must be less than 5MB.
+    // Rules for 'berita' folder and any of its subdirectories.
+    // Allows authenticated users to write image files under 5MB.
+    // The {allPaths=**} wildcard is crucial for allowing uploads to subfolders 
+    // like /berita/{articleId}/image.jpg
     match /berita/{allPaths=**} {
       allow write: if request.auth != null
                    && request.resource.contentType.matches('image/(jpeg|png|webp)')
                    && request.resource.size < 5 * 1024 * 1024;
     }
 
-    // Rules for 'galeri' folder and its subdirectories
-    // Same rules as 'berita' folder.
+    // Rules for 'galeri' folder and any of its subdirectories.
+    // Same flexible rules as the 'berita' folder.
     match /galeri/{allPaths=**} {
        allow write: if request.auth != null
                    && request.resource.contentType.matches('image/(jpeg|png|webp)')
                    && request.resource.size < 5 * 1024 * 1024;
     }
     
-    // Rules for 'umkm' folder and its subdirectories
+    // Rules for 'umkm' folder and any of its subdirectories.
+    // Same flexible rules.
     match /umkm/{allPaths=**} {
        allow write: if request.auth != null
                    && request.resource.contentType.matches('image/(jpeg|png|webp)')
                    && request.resource.size < 5 * 1024 * 1024;
     }
     
-    // Example for user-specific folders
-    // Allow users to write only to their own folder.
+    // Example for user-specific folders (good practice for user profile pictures).
+    // Allows a user to write only to their own designated folder.
     match /users/{userId}/{allPaths=**} {
       allow write: if request.auth != null && request.auth.uid == userId;
     }
   }
 }
+
