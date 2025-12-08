@@ -19,7 +19,49 @@
 // Import necessary Firebase Admin SDK modules and seed data.
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import { beritaSeedData } from './data'; // Seed data for news articles.
+import { Berita } from './data';
+import imageData from './placeholder-images.json';
+const placeholderImages = imageData.placeholderImages;
+
+const findImage = (id: string) => {
+    const img = placeholderImages.find(img => img.id === id);
+    return img || { id: '', imageUrl: 'https://placehold.co/600x400', imageHint: 'placeholder', description: 'Image not found' };
+};
+
+export const beritaSeedData: Omit<Berita, 'id'>[] = [
+    {
+      judul: "Desa Batumarta 1 Gelar Class Balita untuk Tumbuh Kembang Anak",
+      isiBerita: "Dalam rangka meningkatkan kualitas tumbuh kembang anak usia dini, PKK Desa Batumarta 1 menyelenggarakan 'Class Balita'. Kegiatan ini diisi dengan permainan edukatif, pemeriksaan kesehatan ringan, dan penyuluhan gizi bagi para orang tua. Antusiasme warga sangat tinggi, menunjukkan kesadaran akan pentingnya pendidikan dan kesehatan anak sejak dini.",
+      tanggalPublish: "2024-07-21T10:00:00Z",
+      penulis: "Admin Desa",
+      desaId: "Batumarta-1",
+      image: findImage('news-1')
+    },
+    {
+      judul: "Gubernur Kunjungi Batumarta, Tinjau Pembangunan dan Serap Aspirasi",
+      isiBerita: "Gubernur Sumatera Selatan, H. Herman Deru, melakukan kunjungan kerja ke Desa Batumarta 1 untuk meninjau langsung progres pembangunan infrastruktur. Dalam kunjungannya, beliau juga berdialog dengan warga untuk menyerap aspirasi dan memastikan program pemerintah berjalan dengan baik. Warga menyambut baik kunjungan ini dan berharap pembangunan dapat terus berlanjut.",
+      tanggalPublish: "2024-07-20T10:00:00Z",
+      penulis: "Admin Desa",
+      desaId: "Batumarta-1",
+      image: findImage('news-gubernur')
+    },
+    {
+      judul: "Stadion Mini Batumarta 1 Jadi Pusat Kegiatan Olahraga Warga",
+      isiBerita: "Stadion mini kebanggaan Desa Batumarta 1 kini semakin ramai menjadi pusat aktivitas olahraga masyarakat. Mulai dari latihan sepak bola, jogging, hingga senam bersama, semuanya dilakukan di sini. Pemerintah Desa berkomitmen untuk terus merawat dan meningkatkan fasilitas stadion demi mendukung gaya hidup sehat warganya.",
+      tanggalPublish: "2024-07-19T10:00:00Z",
+      penulis: "Admin Desa",
+      desaId: "Batumarta-1",
+      image: findImage('news-stadion')
+    },
+    {
+      judul: "Paguyuban Pujasuma Dikukuhkan, Pererat Tali Persaudaraan di Batumarta 1",
+      isiBerita: "Pengurus paguyuban Putra Jawa Kelahiran Sumatera (Pujasuma) tingkat desa resmi dikukuhkan. Acara ini dihadiri oleh tokoh masyarakat dan anggota paguyuban. Diharapkan dengan adanya kepengurusan baru, tali persaudaraan antar warga semakin erat dan kegiatan sosial budaya dapat lebih sering diadakan.",
+      tanggalPublish: "2024-07-18T10:00:00Z",
+      penulis: "Admin Desa",
+      desaId: "Batumarta-1",
+      image: findImage('news-pujasuma')
+    },
+];
 
 // Path to your Firebase service account key file.
 // IMPORTANT: Ensure this file is secured and not publicly accessible.
@@ -36,8 +78,10 @@ try {
   });
   console.log('Firebase Admin SDK initialized successfully.');
 } catch (error) {
-  console.error('Error initializing Firebase Admin SDK:', error);
-  process.exit(1); // Exit if initialization fails.
+  if (error instanceof Error && 'code' in error && (error as any).code !== 'app/duplicate-app') {
+    console.error('Error initializing Firebase Admin SDK:', error);
+    process.exit(1); // Exit if initialization fails for a reason other than duplicate app
+  }
 }
 
 // Get a reference to the Firestore database.
