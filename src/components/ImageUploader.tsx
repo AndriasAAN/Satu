@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useState, useRef } from 'react';
@@ -8,6 +7,7 @@ import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import { UploadCloud, XCircle, CheckCircle, Loader2 } from 'lucide-react';
+import { getSdks } from '@/firebase/index';
 
 interface ImageUploaderProps {
   onUploadSuccess: (url: string) => void;
@@ -17,7 +17,8 @@ interface ImageUploaderProps {
 
 export function ImageUploader({ onUploadSuccess, onUploading, folder }: ImageUploaderProps) {
   const app = useFirebaseApp();
-  const storage = getStorage(app);
+  // Correctly initialize storage with retry config by using getSdks
+  const { storage } = getSdks(app);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -78,7 +79,7 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder }: ImageUpl
         getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
           onUploadSuccess(downloadURL);
           setImagePreview(downloadURL); // Update preview to permanent URL
-          setUploadProgress(null);
+          setUploadProgress(100); // Mark as complete
           onUploading?.(false);
           toast({
             title: 'Unggah Berhasil',
@@ -91,20 +92,31 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder }: ImageUpl
   
   const clearImage = (e: React.MouseEvent<HTMLButtonElement>) => {
     e.preventDefault();
+    e.stopPropagation();
     setImagePreview(null);
+    setUploadProgress(null);
+    setError(null);
     onUploadSuccess(''); // Clear the URL in the parent form
     if (fileInputRef.current) {
         fileInputRef.current.value = '';
     }
   }
 
-  const isUploading = uploadProgress !== null;
-  const isUploaded = !!imagePreview && !isUploading && !error;
+  const isUploading = uploadProgress !== null && uploadProgress < 100;
+  const isUploaded = uploadProgress === 100;
 
   return (
     <div className="space-y-4">
-      <div className="relative border-2 border-dashed border-border rounded-lg p-6 text-center w-full">
-        {imagePreview && !isUploading ? (
+      <div 
+        className="relative border-2 border-dashed border-border rounded-lg p-6 text-center w-full cursor-pointer hover:border-primary transition-colors"
+        onClick={() => fileInputRef.current?.click()}
+      >
+        {imagePreview && !isUploading && !isUploaded ? (
+           <div className="flex flex-col items-center justify-center space-y-2 text-muted-foreground">
+                <Loader2 className="h-12 w-12 animate-spin" />
+                 <p className="text-sm font-medium">Menunggu unggahan...</p>
+            </div>
+        ) : imagePreview && (isUploading || isUploaded) ? (
           <div className="relative group">
             <img 
                 src={imagePreview} 
@@ -114,18 +126,12 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder }: ImageUpl
              <button
                 type="button"
                 onClick={clearImage}
-                className="absolute -top-3 -right-3 bg-destructive text-destructive-foreground rounded-full p-1 opacity-80 hover:opacity-100 transition-opacity"
+                className="absolute -top-3 -right-3 bg-destructive text-destructive-foreground rounded-full p-1 opacity-80 hover:opacity-100 transition-opacity z-10"
                 aria-label="Hapus gambar"
                 >
                 <XCircle className="h-6 w-6" />
             </button>
           </div>
-        ) : isUploading ? (
-            <div className="flex flex-col items-center justify-center space-y-2 text-muted-foreground">
-                <Loader2 className="h-12 w-12 animate-spin" />
-                 <p className="text-sm font-medium">Mengunggah...</p>
-                 <p className="text-xs">{fileInputRef.current?.files?.[0]?.name}</p>
-            </div>
         ) : (
           <div className="flex flex-col items-center justify-center space-y-2 text-muted-foreground">
             <UploadCloud className="h-12 w-12" />
@@ -154,12 +160,12 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder }: ImageUpl
         <div className="space-y-2">
           <Progress value={uploadProgress} />
           <p className="text-sm text-muted-foreground text-center">
-            {uploadProgress! < 100 ? `Mengunggah... ${uploadProgress?.toFixed(0)}%` : 'Menyelesaikan...'}
+            {`Mengunggah... ${uploadProgress?.toFixed(0)}%`}
           </p>
         </div>
       )}
 
-       {isUploaded && (
+       {isUploaded && !isUploading && (
           <p className="text-sm text-green-600 flex items-center gap-2 justify-center">
             <CheckCircle className="h-4 w-4" /> Unggah berhasil. Gambar siap digunakan.
           </p>
