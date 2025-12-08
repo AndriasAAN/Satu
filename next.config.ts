@@ -87,6 +87,12 @@ const nextConfig: NextConfig = {
         hostname: 'scontent.fplm4-1.fna.fbcdn.net',
         port: '',
         pathname: '/**',
+      },
+      {
+        protocol: 'https',
+        hostname: 'analisnews.co.id',
+        port: '',
+        pathname: '/**',
       }
     ],
   },
