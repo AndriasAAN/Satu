@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useState, useEffect } from 'react';
@@ -6,7 +7,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { useAuth, useUser } from '@/firebase';
-import { signInWithEmailAndPassword, onAuthStateChanged, AuthError } from 'firebase/auth';
+import { signInWithEmailAndPassword, AuthError } from 'firebase/auth';
 
 import { Button } from '@/components/ui/button';
 import {
@@ -27,6 +28,7 @@ import {
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
 import { LogIn } from 'lucide-react';
+import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Format email tidak valid.' }),
@@ -79,12 +81,15 @@ export default function LoginPage() {
   }, [loginError, toast]);
 
 
-  const onSubmit = async (data: LoginFormValues) => {
+  const onSubmit = (data: LoginFormValues) => {
     setIsLoading(true);
-    // Non-blocking sign-in attempt
+    // Use the non-blocking sign-in function
+    initiateEmailSignIn(auth, data.email, data.password);
+  
+    // The onAuthStateChanged listener in useUser will handle the redirect.
+    // We can add a catch here to specifically handle sign-in errors.
     signInWithEmailAndPassword(auth, data.email, data.password)
       .catch((error: AuthError) => {
-        // Catch auth errors and set them to state to be handled by useEffect
         setLoginError(error);
       });
   };
