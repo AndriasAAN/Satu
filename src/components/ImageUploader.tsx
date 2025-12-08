@@ -14,7 +14,7 @@ interface ImageUploaderProps {
   onUploadSuccess: (url: string) => void;
   onUploading?: (isUploading: boolean) => void;
   folder: string;
-  initialUrl?: string;
+  initialUrl?: string | null;
 }
 
 export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl }: ImageUploaderProps) {
@@ -27,9 +27,12 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    // Sync preview with initialUrl prop
-    if (initialUrl && !imagePreview) {
+    // Sync preview with initialUrl prop if it changes
+    if (initialUrl && initialUrl !== imagePreview) {
       setImagePreview(initialUrl);
+    }
+    if (!initialUrl && imagePreview && !imagePreview.startsWith('blob:')) {
+        setImagePreview(null);
     }
   }, [initialUrl, imagePreview]);
 
@@ -97,7 +100,8 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
     );
   };
   
-  const clearImage = () => {
+  const clearImage = (e: React.MouseEvent<HTMLButtonElement>) => {
+    e.preventDefault();
     setImagePreview(null);
     onUploadSuccess(''); // Clear the URL in the parent form
     // Also clear the file input if possible
@@ -116,7 +120,9 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
       <div className="relative border-2 border-dashed border-border rounded-lg p-6 text-center w-full">
         {imagePreview ? (
           <div className="relative group">
+            {/* Use standard <img> for blob previews, and next/image for http(s) URLs */}
             {isBlobPreview ? (
+                // eslint-disable-next-line @next/next/no-img-element
                 <img src={imagePreview} alt="Pratinjau Gambar" className="rounded-md object-contain max-h-60 w-full" />
             ) : (
                 <Image
@@ -170,7 +176,7 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
         </div>
       )}
 
-       {isUploaded && (
+       {isUploaded && !isUploading && (
           <p className="text-sm text-green-600 flex items-center gap-2 justify-center">
             <CheckCircle className="h-4 w-4" /> Gambar siap digunakan.
           </p>

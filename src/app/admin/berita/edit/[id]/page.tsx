@@ -219,7 +219,7 @@ export default function EditBeritaPage() {
                           }}
                           onUploading={setIsUploading}
                           folder={`berita/${articleId}`}
-                          initialUrl={article?.image.imageUrl}
+                          initialUrl={form.watch('imageUrl')}
                         />
                     </FormControl>
                     <FormMessage />

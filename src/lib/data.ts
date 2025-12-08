@@ -1,3 +1,4 @@
+
 import imageData from './placeholder-images.json';
 const placeholderImages = imageData.placeholderImages;
 

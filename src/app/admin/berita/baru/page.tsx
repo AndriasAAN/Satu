@@ -33,6 +33,7 @@ export default function TambahBeritaPage() {
   const { user } = useUser();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploading, setIsUploading] = useState(false);
   const desaId = "Batumarta-1";
 
   const form = useForm<BeritaFormValues>({
@@ -151,6 +152,7 @@ export default function TambahBeritaPage() {
                             onUploadSuccess={(url) => {
                                 form.setValue('imageUrl', url, { shouldValidate: true });
                             }}
+                            onUploading={setIsUploading}
                             folder="berita"
                         />
                     </FormControl>
@@ -173,7 +175,7 @@ export default function TambahBeritaPage() {
                 )}
               />
               <div className="flex justify-end">
-                <Button type="submit" disabled={isSubmitting}>
+                <Button type="submit" disabled={isSubmitting || isUploading}>
                   {isSubmitting ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />
