@@ -148,8 +148,8 @@ export default function TambahBeritaPage() {
                     <FormControl>
                         <ImageUploader
                             onUploadSuccess={(url) => {
-                                field.onChange(url);
-                                form.trigger('imageUrl'); // Manually trigger validation
+                                form.setValue('imageUrl', url);
+                                form.trigger('imageUrl');
                             }}
                             folder="berita"
                         />
