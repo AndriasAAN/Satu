@@ -9,7 +9,7 @@ import { Calendar } from 'lucide-react';
 import { doc } from 'firebase/firestore';
 import Image from 'next/image';
 import Link from 'next/link';
-import { notFound } from 'next/navigation';
+import { notFound, useParams } from 'next/navigation';
 import { Berita } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -38,10 +38,11 @@ function BeritaDetailSkeleton() {
 }
 
 
-export default function BeritaDetailPage({ params }: { params: { id: string } }) {
+export default function BeritaDetailPage() {
   const firestore = useFirestore();
+  const params = useParams();
   const desaId = "Batumarta-1";
-  const articleId = params.id;
+  const articleId = params.id as string;
 
   const beritaDocRef = useMemoFirebase(() => {
     if (!firestore || !articleId) return null;
