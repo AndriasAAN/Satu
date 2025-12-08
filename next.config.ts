@@ -47,6 +47,10 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'radarpalembang.bacakoran.co',
       },
+      {
+        protocol: 'https',
+        hostname: 'analisnews.co.id',
+      },
     ],
   },
   experimental: {
