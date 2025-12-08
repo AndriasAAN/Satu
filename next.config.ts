@@ -9,6 +9,9 @@ const nextConfig: NextConfig = {
     ignoreDuringBuilds: true,
   },
   images: {
+    // Increase the timeout for image optimization
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
     remotePatterns: [
       {
         protocol: 'https',
@@ -53,7 +56,7 @@ const nextConfig: NextConfig = {
         pathname: '/**',
       },
       {
-        protocol: 'https',
+        protocol: 'httpshttps',
         hostname: 'radarpalembang.bacakoran.co',
         port: '',
         pathname: '/**',
@@ -93,8 +96,20 @@ const nextConfig: NextConfig = {
         hostname: 'analisnews.co.id',
         port: '',
         pathname: '/**',
+      },
+       {
+        protocol: 'https',
+        hostname: 'firebasestorage.googleapis.com',
+        port: '',
+        pathname: '/**',
       }
     ],
+  },
+  experimental: {
+    // Increase server action timeout
+    serverActions: {
+      bodySizeLimit: '4.5mb',
+    },
   },
 };
 

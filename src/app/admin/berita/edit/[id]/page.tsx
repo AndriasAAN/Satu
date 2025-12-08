@@ -9,7 +9,7 @@ import { useRouter, useParams } from 'next/navigation';
 import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,6 +18,7 @@ import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import Link from 'next/link';
 import type { Berita } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
+import { ImageUploader } from '@/components/ImageUploader';
 
 const beritaSchema = z.object({
   judul: z.string().min(10, { message: 'Judul berita minimal 10 karakter.' }),
@@ -51,7 +52,7 @@ function EditBeritaSkeleton() {
                         </div>
                          <div className="space-y-2">
                            <Skeleton className="h-5 w-24" />
-                           <Skeleton className="h-10 w-full" />
+                           <Skeleton className="h-40 w-full" />
                         </div>
                          <div className="space-y-2">
                            <Skeleton className="h-5 w-24" />
@@ -200,19 +201,25 @@ export default function EditBeritaPage() {
                   </FormItem>
                 )}
               />
+              
               <FormField
                 control={form.control}
                 name="imageUrl"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>URL Gambar Utama</FormLabel>
+                    <FormLabel>Gambar Utama</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <ImageUploader
+                        onUploadSuccess={(url) => field.onChange(url)}
+                        folder="berita"
+                        initialUrl={field.value}
+                      />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+
               <FormField
                 control={form.control}
                 name="imageDescription"

@@ -6,17 +6,17 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { useFirestore, useUser } from '@/firebase';
-import { collection } from 'firebase/firestore';
+import { collection, addDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Card, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import Link from 'next/link';
-import { addDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import { useState } from 'react';
+import { ImageUploader } from '@/components/ImageUploader'; // Import the new component
 
 const beritaSchema = z.object({
   judul: z.string().min(10, { message: 'Judul berita minimal 10 karakter.' }),
@@ -68,24 +68,22 @@ export default function TambahBeritaPage() {
             },
         };
 
-        // Use non-blocking add
-        addDocumentNonBlocking(beritaCollectionRef, newArticle);
+        await addDoc(beritaCollectionRef, newArticle);
         
         toast({
             title: 'Berhasil!',
             description: 'Artikel berita baru telah berhasil disimpan.',
         });
         
-        // Redirect to admin news page
         router.push('/admin/berita');
-        router.refresh(); // To see the new data
+        router.refresh();
 
     } catch (error: any) {
         console.error("Error adding document: ", error);
         toast({
             variant: 'destructive',
             title: 'Gagal Menyimpan',
-            description: error.message || 'Terjadi kesalahan saat menyimpan berita. Periksa kembali izin Anda.',
+            description: error.message || 'Terjadi kesalahan saat menyimpan berita. Pastikan Anda memiliki izin yang benar.',
         });
     } finally {
         setIsSubmitting(false);
@@ -140,19 +138,24 @@ export default function TambahBeritaPage() {
                   </FormItem>
                 )}
               />
+
               <FormField
                 control={form.control}
                 name="imageUrl"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>URL Gambar Utama</FormLabel>
+                    <FormLabel>Gambar Utama</FormLabel>
                     <FormControl>
-                      <Input placeholder="https://example.com/gambar.jpg" {...field} />
+                        <ImageUploader
+                            onUploadSuccess={(url) => field.onChange(url)}
+                            folder="berita"
+                        />
                     </FormControl>
-                     <FormMessage />
+                    <FormMessage />
                   </FormItem>
                 )}
               />
+              
                <FormField
                 control={form.control}
                 name="imageDescription"
