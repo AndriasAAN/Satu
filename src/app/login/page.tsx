@@ -39,7 +39,6 @@ type LoginFormValues = z.infer<typeof loginSchema>;
 export default function LoginPage() {
   const router = useRouter();
   const auth = useAuth();
-  const { user, isUserLoading } = useUser();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -51,23 +50,16 @@ export default function LoginPage() {
     },
   });
 
-  useEffect(() => {
-    // Redirect if user is already logged in
-    if (!isUserLoading && user) {
-      toast({
-        title: 'Login Berhasil',
-        description: 'Selamat datang kembali, Admin!',
-      });
-      router.push('/admin');
-    }
-  }, [user, isUserLoading, router, toast]);
-
   const onSubmit = async (data: LoginFormValues) => {
     setIsSubmitting(true);
     
     try {
       await signInWithEmailAndPassword(auth, data.email, data.password);
-      // The useEffect above will handle the successful redirect
+      toast({
+        title: 'Login Berhasil',
+        description: 'Anda akan diarahkan ke dashboard admin.',
+      });
+      router.push('/admin');
     } catch (error: any) {
       let errorMessage = 'Terjadi kesalahan saat login.';
       if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
@@ -81,16 +73,6 @@ export default function LoginPage() {
       setIsSubmitting(false);
     }
   };
-
-  // Show a loading screen while checking auth state, prevents form flash
-  if (isUserLoading || user) {
-    return (
-      <div className="container flex min-h-[calc(100vh-10rem)] items-center justify-center py-12">
-        <Loader2 className="h-8 w-8 animate-spin text-primary" />
-        <p className="ml-4">Memeriksa status login...</p>
-      </div>
-    );
-  }
 
   return (
     <div className="container flex min-h-[calc(100vh-10rem)] items-center justify-center py-12">
