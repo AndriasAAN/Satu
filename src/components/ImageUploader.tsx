@@ -25,6 +25,7 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [imageUrl, setImageUrl] = useState<string | null>(initialUrl || null);
   const [error, setError] = useState<string | null>(null);
+  const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {
     if (initialUrl) {
@@ -47,6 +48,7 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
       }
       setFile(selectedFile);
       setImageUrl(URL.createObjectURL(selectedFile)); // Show local preview
+      onUploadSuccess(''); // Clear previous URL if a new file is selected
       setError(null);
     }
   };
@@ -60,6 +62,7 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
     const storageRef = ref(storage, `${folder}/${Date.now()}_${file.name}`);
     const uploadTask = uploadBytesResumable(storageRef, file);
 
+    setIsUploading(true);
     setUploadProgress(0);
 
     uploadTask.on(
@@ -81,12 +84,15 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
           description: errorMessage,
         });
         setUploadProgress(null);
+        setIsUploading(false);
       },
       () => {
         getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
           setImageUrl(downloadURL);
           onUploadSuccess(downloadURL);
           setUploadProgress(null);
+          setIsUploading(false);
+          setFile(null); // Clear the file after successful upload
           toast({
             title: 'Unggah Berhasil',
             description: 'Gambar telah berhasil diunggah dan disimpan.',
@@ -95,6 +101,8 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
       }
     );
   };
+
+  const isUploaded = !!initialUrl || (imageUrl && !file);
 
   return (
     <div className="space-y-4">
@@ -143,13 +151,13 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
         </p>
       )}
 
-      {file && uploadProgress === null && !initialUrl && (
+      {file && !isUploading && (
         <Button onClick={handleUpload} type="button" className="w-full">
-          Unggah Gambar
+          Unggah Gambar yang Dipilih
         </Button>
       )}
       
-      {uploadProgress !== null && (
+      {isUploading && uploadProgress !== null && (
         <div className="space-y-2">
           <Progress value={uploadProgress} />
           <p className="text-sm text-muted-foreground text-center">
@@ -158,7 +166,7 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
         </div>
       )}
 
-       {imageUrl && uploadProgress === null && (
+       {isUploaded && !isUploading && (
           <p className="text-sm text-green-600 flex items-center gap-2 justify-center">
             <CheckCircle className="h-4 w-4" /> Gambar siap digunakan.
           </p>

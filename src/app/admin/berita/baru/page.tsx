@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { useFirestore, useUser } from '@/firebase';
+import { useFirestore, useUser, addDocumentNonBlocking } from '@/firebase';
 import { collection, addDoc } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -16,12 +16,12 @@ import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { ImageUploader } from '@/components/ImageUploader'; // Import the new component
+import { ImageUploader } from '@/components/ImageUploader';
 
 const beritaSchema = z.object({
   judul: z.string().min(10, { message: 'Judul berita minimal 10 karakter.' }),
   isiBerita: z.string().min(50, { message: 'Isi berita minimal 50 karakter.' }),
-  imageUrl: z.string().url({ message: 'URL gambar tidak valid.' }),
+  imageUrl: z.string().url({ message: 'URL gambar tidak valid. Silakan unggah gambar terlebih dahulu.' }),
   imageDescription: z.string().min(1, { message: 'Deskripsi gambar tidak boleh kosong.' }),
 });
 
@@ -68,7 +68,8 @@ export default function TambahBeritaPage() {
             },
         };
 
-        await addDoc(beritaCollectionRef, newArticle);
+        // Use non-blocking add to handle permissions gracefully
+        addDocumentNonBlocking(beritaCollectionRef, newArticle);
         
         toast({
             title: 'Berhasil!',
