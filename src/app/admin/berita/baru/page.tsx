@@ -6,7 +6,7 @@ import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
 import { useFirestore, useUser } from '@/firebase';
-import { collection, addDoc } from 'firebase/firestore';
+import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
@@ -57,6 +57,7 @@ export default function TambahBeritaPage() {
 
     try {
         const beritaCollectionRef = collection(firestore, 'Desa', desaId, 'Berita');
+        
         const newArticle = {
             judul: data.judul,
             isiBerita: data.isiBerita,
@@ -68,6 +69,8 @@ export default function TambahBeritaPage() {
                 description: data.imageDescription,
                 imageHint: 'village news',
             },
+            createdAt: serverTimestamp(),
+            updatedAt: serverTimestamp(),
         };
 
         await addDoc(beritaCollectionRef, newArticle);
@@ -153,7 +156,7 @@ export default function TambahBeritaPage() {
                                 form.setValue('imageUrl', url, { shouldValidate: true });
                             }}
                             onUploading={setIsUploading}
-                            folder="berita"
+                            folder={`berita/${form.getValues('judul').substring(0,20) || 'temp'}`}
                         />
                     </FormControl>
                     <FormMessage />

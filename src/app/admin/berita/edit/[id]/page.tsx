@@ -1,21 +1,21 @@
 
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter, useParams } from 'next/navigation';
 import { useFirestore, useDoc, useMemoFirebase, useFirebaseApp } from '@/firebase';
-import { doc, updateDoc } from 'firebase/firestore';
-import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
+import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
+import { getStorage, ref, uploadBytesResumable, getDownloadURL, deleteObject } from 'firebase/storage';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
+import { ArrowLeft, Loader2, Save, Upload, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import type { Berita } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -77,11 +77,13 @@ export default function EditBeritaPage() {
   const app = useFirebaseApp();
   const storage = getStorage(app);
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(null);
+  const [oldImageUrl, setOldImageUrl] = useState<string | null>(null);
 
   const desaId = "Batumarta-1";
   const articleId = params.id as string;
@@ -114,10 +116,11 @@ export default function EditBeritaPage() {
       };
       form.reset(initialValues);
       setImagePreview(initialValues.imageUrl);
+      setOldImageUrl(initialValues.imageUrl);
     }
   }, [article, form]);
 
-  const handleFileSelectAndUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
 
@@ -135,6 +138,10 @@ export default function EditBeritaPage() {
     setImagePreview(localPreviewUrl);
 
     // Start the upload process
+    handleImageUpload(file);
+  };
+  
+  const handleImageUpload = (file: File) => {
     const fileExtension = file.name.split('.').pop();
     const storageRef = ref(storage, `berita/${articleId}/gambarUtama_${Date.now()}.${fileExtension}`);
     const uploadTask = uploadBytesResumable(storageRef, file);
@@ -157,7 +164,7 @@ export default function EditBeritaPage() {
         });
         setIsUploading(false);
         setUploadProgress(null);
-        setImagePreview(article?.image.imageUrl || null); // Revert to original image on error
+        setImagePreview(oldImageUrl); // Revert to original image on error
       },
       () => {
         getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
@@ -165,28 +172,54 @@ export default function EditBeritaPage() {
           setImagePreview(downloadURL); // Update preview with final URL
           toast({
             title: 'Unggah Berhasil',
-            description: 'Gambar telah berhasil diunggah. Jangan lupa simpan perubahan.',
+            description: 'Gambar baru telah berhasil diunggah. Jangan lupa simpan perubahan.',
           });
           setIsUploading(false);
           setUploadProgress(null);
         });
       }
     );
-  };
+  }
+
+  const deleteOldImage = async (imageUrl: string | null) => {
+    if (!imageUrl || !imageUrl.includes('firebasestorage.googleapis.com')) {
+      return; // Not a Firebase Storage URL, do nothing
+    }
+    try {
+      const imageRef = ref(storage, imageUrl);
+      await deleteObject(imageRef);
+    } catch (error: any) {
+      // Don't block the UI for this, just log it.
+      // It's possible the file doesn't exist or permissions are wrong.
+      console.error("Gagal menghapus gambar lama:", error);
+      toast({
+          variant: 'destructive',
+          title: 'Gagal Menghapus Gambar Lama',
+          description: 'Gambar lama tidak dapat dihapus, namun berita tetap diperbarui. Anda bisa menghapusnya manual di Firebase Storage.'
+      })
+    }
+  }
 
   const onSubmit = async (data: BeritaFormValues) => {
     if (!beritaDocRef) return;
 
     setIsSubmitting(true);
     try {
+      const newImageUrl = data.imageUrl;
+      // Check if the image was changed
+      if (oldImageUrl && newImageUrl !== oldImageUrl) {
+        await deleteOldImage(oldImageUrl);
+      }
+
       const updatedArticle = {
         judul: data.judul,
         isiBerita: data.isiBerita,
         image: {
-          imageUrl: data.imageUrl,
+          imageUrl: newImageUrl,
           description: data.imageDescription,
           imageHint: article?.image.imageHint || 'village news',
         },
+        updatedAt: serverTimestamp(),
       };
 
       await updateDoc(beritaDocRef, updatedArticle);
@@ -226,6 +259,8 @@ export default function EditBeritaPage() {
       )
   }
 
+  const isBlobPreview = imagePreview?.startsWith('blob:') || false;
+
   return (
     <div className="container mx-auto px-4 md:px-6 py-12">
       <div className="flex items-center gap-4 mb-8">
@@ -251,7 +286,7 @@ export default function EditBeritaPage() {
                   <FormItem>
                     <FormLabel>Judul Berita</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input {...field} disabled={isSubmitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -264,7 +299,7 @@ export default function EditBeritaPage() {
                   <FormItem>
                     <FormLabel>Isi Berita</FormLabel>
                     <FormControl>
-                      <Textarea rows={10} {...field} />
+                      <Textarea rows={10} {...field} disabled={isSubmitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -281,11 +316,15 @@ export default function EditBeritaPage() {
                         <div className="space-y-4 text-center">
                             {imagePreview && (
                                 <div className="relative w-full max-w-md mx-auto aspect-video rounded-md overflow-hidden border">
-                                    <Image src={imagePreview} alt="Pratinjau gambar" fill className="object-cover"/>
+                                    {isBlobPreview ? (
+                                        <img src={imagePreview} alt="Pratinjau gambar lokal" className="object-cover w-full h-full" />
+                                    ) : (
+                                        <Image src={imagePreview} alt="Gambar saat ini" fill className="object-cover"/>
+                                    )}
                                 </div>
                             )}
                             {uploadProgress !== null && (
-                                <Progress value={uploadProgress} className="w-full" />
+                                <Progress value={uploadProgress} className="w-full mt-2" />
                             )}
                             <div className="flex justify-center">
                                 <Button type="button" asChild variant="outline" disabled={isUploading}>
@@ -296,9 +335,10 @@ export default function EditBeritaPage() {
                                 </Button>
                                 <Input 
                                     id="image-upload" 
+                                    ref={fileInputRef}
                                     type="file" 
                                     className="hidden" 
-                                    onChange={handleFileSelectAndUpload} 
+                                    onChange={handleFileChange} 
                                     accept="image/png, image/jpeg, image/webp" 
                                     disabled={isUploading}
                                 />
@@ -317,7 +357,7 @@ export default function EditBeritaPage() {
                   <FormItem>
                     <FormLabel>Deskripsi Gambar</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input {...field} disabled={isSubmitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

@@ -18,7 +18,8 @@ export type Berita = {
     imageUrl: string;
     description: string;
     imageHint: string;
-  }
+  };
+  updatedAt?: any; // Firestore ServerTimestamp
 }
 
 export const navItems = [
@@ -191,3 +192,5 @@ export const mapLocations = [
         type: 'umkm'
     }))
 ];
+
+    
