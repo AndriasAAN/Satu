@@ -54,6 +54,7 @@ service cloud.firestore {
      * Checks if the current user is the author of the document.
      */
     function isAuthor() {
+      // Compares the email in the user's auth token with the 'penulis' field in the document
       return request.auth.token.email == resource.data.penulis;
     }
 

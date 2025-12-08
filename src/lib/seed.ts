@@ -19,7 +19,7 @@
 // Import necessary Firebase Admin SDK modules and seed data.
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import { Berita } from './data';
+import type { Berita } from './data';
 import imageData from './placeholder-images.json';
 const placeholderImages = imageData.placeholderImages;
 

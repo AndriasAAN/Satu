@@ -55,10 +55,12 @@ export default function BeritaDetailPage() {
     return <BeritaDetailSkeleton />;
   }
 
-  if (!article && !isLoading) {
+  // Only call notFound if loading is finished and there's still no article
+  if (!isLoading && !article) {
     notFound();
   }
   
+  // This ensures article is not null past this point for type safety
   if (!article) return <BeritaDetailSkeleton />;
 
   const formattedDate = article.tanggalPublish
@@ -68,9 +70,6 @@ export default function BeritaDetailPage() {
         year: 'numeric',
       })
     : 'Tanggal tidak tersedia';
-    
-  // Simple excerpt generation
-  const excerpt = article.isiBerita.substring(0, 150) + '...';
 
   return (
     <div className="container mx-auto px-4 md:px-6 py-12 md:py-20">
@@ -97,7 +96,7 @@ export default function BeritaDetailPage() {
             alt={article.image.description}
             fill
             className="object-cover"
-            data-ai-hint={article.image.imageHint}
+            data-ai-hint={article.image.imageHint || 'village news'}
             priority
           />
         </div>
