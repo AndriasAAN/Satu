@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/button';
 import { collection, deleteDoc, doc } from 'firebase/firestore';
 import type { Berita } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
-import { PlusCircle, Edit, Trash2 } from 'lucide-react';
+import { PlusCircle, Edit, Trash2, ArrowLeft } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import {
   AlertDialog,
@@ -53,10 +53,17 @@ export default function AdminBeritaPage() {
 
   return (
     <div className="container mx-auto px-4 md:px-6 py-12">
-      <div className="flex justify-between items-center mb-8">
-        <div>
-            <h1 className="text-3xl font-headline font-bold">Kelola Berita</h1>
-            <p className="text-muted-foreground">Tambah, edit, atau hapus artikel berita desa.</p>
+      <div className="flex justify-between items-start mb-8">
+        <div className="flex items-center gap-4">
+           <Button variant="outline" size="icon" asChild>
+                <Link href="/admin">
+                    <ArrowLeft className="h-4 w-4" />
+                </Link>
+            </Button>
+            <div>
+                <h1 className="text-3xl font-headline font-bold">Kelola Berita</h1>
+                <p className="text-muted-foreground">Tambah, edit, atau hapus artikel berita desa.</p>
+            </div>
         </div>
         <Button asChild>
             <Link href="/admin/berita/baru">
