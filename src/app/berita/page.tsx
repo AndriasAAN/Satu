@@ -1,8 +1,8 @@
+
 'use client';
 
 import { useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
-import Image from "next/image";
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -71,12 +71,10 @@ export default function BeritaPage() {
                     return (
                         <Card key={article.id} className="overflow-hidden flex flex-col group transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                             <div className="relative h-52 w-full">
-                            <Image
+                            <img
                                 src={article.image.imageUrl}
                                 alt={article.image.description}
-                                fill
-                                className="object-cover"
-                                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
+                                className="w-full h-full object-cover"
                                 data-ai-hint={article.image.imageHint}
                             />
                             </div>

@@ -7,9 +7,7 @@ import { useFirebaseApp } from '@/firebase';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
-import Image from 'next/image';
-import { UploadCloud, XCircle, CheckCircle, Upload } from 'lucide-react';
-import { Button } from './ui/button';
+import { UploadCloud, XCircle, CheckCircle } from 'lucide-react';
 
 interface ImageUploaderProps {
   onUploadSuccess: (url: string) => void;
@@ -117,18 +115,11 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
       <div className="relative border-2 border-dashed border-border rounded-lg p-6 text-center w-full">
         {imagePreview ? (
           <div className="relative group">
-            {isBlobPreview ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img src={imagePreview} alt="Pratinjau Gambar" className="rounded-md object-contain max-h-60 w-full" />
-            ) : (
-                <Image
-                    src={imagePreview}
-                    alt="Pratinjau Gambar"
-                    width={500}
-                    height={300}
-                    className="rounded-md object-contain max-h-60 w-full"
-                />
-            )}
+            <img 
+                src={imagePreview} 
+                alt="Pratinjau Gambar" 
+                className="rounded-md object-contain max-h-60 w-full" 
+            />
             {!isUploading && (
                  <button
                     type="button"
@@ -181,5 +172,3 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
     </div>
   );
 }
-
-    

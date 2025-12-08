@@ -7,7 +7,6 @@ import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar } from 'lucide-react';
 import { doc } from 'firebase/firestore';
-import Image from 'next/image';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
 import { Berita } from '@/lib/data';
@@ -91,12 +90,10 @@ export default function BeritaDetailPage() {
         </header>
 
         <div className="relative h-64 md:h-96 w-full mb-8 rounded-lg overflow-hidden shadow-lg">
-          <Image
+          <img
             src={article.image.imageUrl}
             alt={article.image.description}
-            fill
-            className="object-cover"
-            priority
+            className="w-full h-full object-cover"
           />
         </div>
 

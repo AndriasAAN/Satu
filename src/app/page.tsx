@@ -1,3 +1,4 @@
+
 'use client';
 
 import Image from 'next/image';
@@ -303,11 +304,10 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
         <Card className="overflow-hidden flex flex-col group border rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 lg:col-span-1">
           <Link href={`/berita/${mainArticle.id}`} className="block">
             <div className="relative h-96 w-full">
-              <Image
+              <img
                 src={mainArticle.image.imageUrl}
                 alt={mainArticle.image.description}
-                fill
-                className="object-cover transition-transform duration-300 group-hover:scale-105"
+                className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
                 data-ai-hint={mainArticle.image.imageHint}
               />
             </div>
@@ -340,11 +340,10 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
               <Link href={`/berita/${article.id}`} className="block">
                 <div className="flex flex-col sm:flex-row">
                   <div className="relative h-48 sm:h-auto sm:w-1/3 flex-shrink-0">
-                    <Image
+                    <img
                       src={article.image.imageUrl}
                       alt={article.image.description}
-                      fill
-                      className="object-cover"
+                      className="w-full h-full object-cover"
                       data-ai-hint={article.image.imageHint}
                     />
                   </div>
@@ -444,12 +443,10 @@ export default function Home() {
               {heroImages.map((image) => (
                 <CarouselItem key={image.id} className="pl-0">
                   <div className="relative h-[50vh] md:h-[60vh] w-full">
-                    <Image
+                    <img
                       src={image.imageUrl}
                       alt={image.description}
-                      fill
-                      className="object-cover"
-                      priority={heroImages.indexOf(image) === 0}
+                      className="w-full h-full object-cover"
                       data-ai-hint={image.imageHint}
                     />
                     <div className="absolute inset-0 bg-black/30" />
@@ -641,11 +638,10 @@ export default function Home() {
                       className="overflow-hidden group shadow-md hover:shadow-lg transition-shadow duration-300"
                     >
                       <div className="relative h-64 w-full">
-                        <Image
+                        <img
                           src={umkm.image.imageUrl}
                           alt={umkm.image.description}
-                          fill
-                          className="object-cover"
+                          className="w-full h-full object-cover"
                           data-ai-hint={umkm.image.imageHint}
                         />
                       </div>
