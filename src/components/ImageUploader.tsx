@@ -7,7 +7,7 @@ import { useFirebaseApp } from '@/firebase';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
-import { UploadCloud, XCircle, CheckCircle } from 'lucide-react';
+import { UploadCloud, XCircle, CheckCircle, Loader2 } from 'lucide-react';
 
 interface ImageUploaderProps {
   onUploadSuccess: (url: string) => void;
@@ -99,29 +99,33 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder }: ImageUpl
   }
 
   const isUploading = uploadProgress !== null;
-  const isUploaded = !!imagePreview && !isUploading;
+  const isUploaded = !!imagePreview && !isUploading && !error;
 
   return (
     <div className="space-y-4">
       <div className="relative border-2 border-dashed border-border rounded-lg p-6 text-center w-full">
-        {imagePreview ? (
+        {imagePreview && !isUploading ? (
           <div className="relative group">
             <img 
                 src={imagePreview} 
                 alt="Pratinjau Gambar" 
                 className="rounded-md object-contain max-h-60 w-full" 
             />
-            {!isUploading && (
-                 <button
-                    type="button"
-                    onClick={clearImage}
-                    className="absolute -top-3 -right-3 bg-destructive text-destructive-foreground rounded-full p-1 opacity-80 hover:opacity-100 transition-opacity"
-                    aria-label="Hapus gambar"
-                    >
-                    <XCircle className="h-6 w-6" />
-                </button>
-            )}
+             <button
+                type="button"
+                onClick={clearImage}
+                className="absolute -top-3 -right-3 bg-destructive text-destructive-foreground rounded-full p-1 opacity-80 hover:opacity-100 transition-opacity"
+                aria-label="Hapus gambar"
+                >
+                <XCircle className="h-6 w-6" />
+            </button>
           </div>
+        ) : isUploading ? (
+            <div className="flex flex-col items-center justify-center space-y-2 text-muted-foreground">
+                <Loader2 className="h-12 w-12 animate-spin" />
+                 <p className="text-sm font-medium">Mengunggah...</p>
+                 <p className="text-xs">{fileInputRef.current?.files?.[0]?.name}</p>
+            </div>
         ) : (
           <div className="flex flex-col items-center justify-center space-y-2 text-muted-foreground">
             <UploadCloud className="h-12 w-12" />
@@ -157,7 +161,7 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder }: ImageUpl
 
        {isUploaded && (
           <p className="text-sm text-green-600 flex items-center gap-2 justify-center">
-            <CheckCircle className="h-4 w-4" /> Gambar siap digunakan.
+            <CheckCircle className="h-4 w-4" /> Unggah berhasil. Gambar siap digunakan.
           </p>
         )}
     </div>

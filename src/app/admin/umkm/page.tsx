@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -107,7 +108,7 @@ export default function AdminUmkmPage() {
 
     setIsSubmitting(true);
     try {
-      await addDoc(umkmCollectionRef, {
+      await addDoc(umkmCollectionRef!, {
         namaUMKM: formState.namaUMKM,
         bidangUsaha: formState.bidangUsaha,
         deskripsiUMKM: formState.deskripsiUMKM,
@@ -202,7 +203,7 @@ export default function AdminUmkmPage() {
           </div>
         </CardContent>
         <CardFooter>
-            <Button onClick={handleAddUmkm} disabled={isUploading || isSubmitting}>
+            <Button onClick={handleAddUmkm} disabled={isUploading || isSubmitting || !formState.imageUrl}>
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Tambahkan UMKM
             </Button>

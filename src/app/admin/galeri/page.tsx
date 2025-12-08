@@ -83,7 +83,7 @@ export default function AdminGaleriPage() {
 
     setIsSubmitting(true);
     try {
-      await addDoc(galeriCollectionRef, {
+      await addDoc(galeriCollectionRef!, {
         judul: newImageTitle,
         deskripsi: newImageTitle,
         urlMedia: newImageUrl,
@@ -95,6 +95,7 @@ export default function AdminGaleriPage() {
       toast({ title: 'Berhasil', description: 'Gambar baru telah ditambahkan ke galeri.' });
       setNewImageUrl('');
       setNewImageTitle('');
+      // Potentially reset the ImageUploader component state if it holds its own state
     } catch (error: any) {
       console.error("Error adding document: ", error);
       toast({ variant: 'destructive', title: 'Gagal Menyimpan', description: 'Terjadi kesalahan saat menyimpan gambar.' });
@@ -203,4 +204,3 @@ export default function AdminGaleriPage() {
     </div>
   );
 }
-

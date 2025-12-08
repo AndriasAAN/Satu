@@ -35,11 +35,17 @@ export function initializeFirebase() {
 }
 
 export function getSdks(firebaseApp: FirebaseApp) {
+  // Add retry configuration for Firebase Storage
+  const storage = getStorage(firebaseApp, {
+    maxUploadRetryTime: 600000, // 10 minutes
+    maxOperationRetryTime: 600000 // 10 minutes
+  });
+
   return {
     firebaseApp,
     auth: getAuth(firebaseApp),
     firestore: getFirestore(firebaseApp),
-    storage: getStorage(firebaseApp),
+    storage: storage,
   };
 }
 
