@@ -43,6 +43,13 @@ export default function AdminPage() {
   const router = useRouter();
   const { toast } = useToast();
 
+  useEffect(() => {
+    if (!isUserLoading && !user) {
+        router.push('/login');
+    }
+  }, [isUserLoading, user, router]);
+
+
   const handleLogout = () => {
     signOut(auth)
       .then(() => {
@@ -65,11 +72,9 @@ export default function AdminPage() {
   if (isUserLoading) {
     return <AdminDashboardSkeleton />;
   }
-
-    // If auth state is not loading and there is no user, redirect to login
-  if (!isUserLoading && !user) {
-    router.push('/login');
-    return <AdminDashboardSkeleton />; // Render skeleton while redirecting
+  
+  if (!user) {
+      return <AdminDashboardSkeleton />; // Or a login prompt
   }
 
 
