@@ -210,7 +210,10 @@ export default function EditBeritaPage() {
                     <FormLabel>Gambar Utama</FormLabel>
                     <FormControl>
                       <ImageUploader
-                        onUploadSuccess={(url) => field.onChange(url)}
+                        onUploadSuccess={(url) => {
+                            field.onChange(url);
+                            form.trigger('imageUrl');
+                        }}
                         folder="berita"
                         initialUrl={field.value}
                       />

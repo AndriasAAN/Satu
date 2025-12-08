@@ -68,8 +68,7 @@ export default function TambahBeritaPage() {
             },
         };
 
-        // Use non-blocking add to handle permissions gracefully
-        addDocumentNonBlocking(beritaCollectionRef, newArticle);
+        await addDoc(beritaCollectionRef, newArticle);
         
         toast({
             title: 'Berhasil!',
@@ -148,7 +147,10 @@ export default function TambahBeritaPage() {
                     <FormLabel>Gambar Utama</FormLabel>
                     <FormControl>
                         <ImageUploader
-                            onUploadSuccess={(url) => field.onChange(url)}
+                            onUploadSuccess={(url) => {
+                                field.onChange(url);
+                                form.trigger('imageUrl'); // Manually trigger validation
+                            }}
                             folder="berita"
                         />
                     </FormControl>
