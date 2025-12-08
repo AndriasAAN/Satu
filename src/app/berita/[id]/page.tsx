@@ -3,7 +3,6 @@
 
 import { useDoc, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
-import { CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Calendar } from 'lucide-react';
 import { doc } from 'firebase/firestore';
@@ -54,12 +53,10 @@ export default function BeritaDetailPage() {
     return <BeritaDetailSkeleton />;
   }
 
-  // Only call notFound if loading is finished and there's still no article
   if (!isLoading && !article) {
     notFound();
   }
   
-  // This ensures article is not null past this point for type safety
   if (!article) return <BeritaDetailSkeleton />;
 
   const formattedDate = article.tanggalPublish

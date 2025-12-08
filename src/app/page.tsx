@@ -1,7 +1,6 @@
 
 'use client';
 
-import Image from 'next/image';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import {
@@ -13,7 +12,6 @@ import {
 } from '@/components/ui/card';
 import {
   publicServices,
-  umkmList,
   eventCalendar,
   publicComplaints as initialComplaints,
   Berita,
@@ -26,7 +24,6 @@ import {
   MessageSquareQuote,
   CheckSquare,
   BarChart3,
-  Info,
 } from 'lucide-react';
 import * as Lucide from 'lucide-react';
 import { placeholderImages } from '@/lib/placeholder-images.json';
@@ -37,7 +34,6 @@ import {
   CarouselNext,
   CarouselPrevious,
 } from '@/components/ui/carousel';
-import { Badge } from '@/components/ui/badge';
 import { useState, useEffect } from 'react';
 import { RadioGroup, RadioGroupItem } from '@/components/ui/radio-group';
 import { Label } from '@/components/ui/label';
@@ -59,7 +55,6 @@ const getIcon = (iconName: string) => {
   return Icon ? <Icon className="h-8 w-8 text-primary" /> : null;
 };
 
-// Helper to parse Indonesian month names
 const monthMap: { [key: string]: string } = {
   Januari: 'January',
   Februari: 'February',
@@ -380,6 +375,18 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
   );
 }
 
+type UMKM = {
+    id: string;
+    namaUMKM: string;
+    bidangUsaha: string;
+    deskripsiUMKM: string;
+    image: {
+        imageUrl: string;
+        description: string;
+        imageHint: string;
+    }
+}
+
 
 export default function Home() {
   const [publicComplaints, setPublicComplaints] = useState(initialComplaints);
@@ -392,7 +399,14 @@ export default function Home() {
     return query(collection(firestore, 'Desa', desaId, 'Berita'), orderBy('tanggalPublish', 'desc'), limit(3));
   }, [firestore]);
 
+  const umkmQuery = useMemoFirebase(() => {
+    if (!firestore) return null;
+    return query(collection(firestore, 'Desa', desaId, 'UMKM'), limit(1));
+  }, [firestore]);
+
   const { data: newsArticles, isLoading: isLoadingNews } = useCollection<Berita>(newsQuery);
+  const { data: umkmItems, isLoading: isLoadingUmkm } = useCollection<UMKM>(umkmQuery);
+
 
   useEffect(() => {
     try {
@@ -632,9 +646,9 @@ export default function Home() {
                   </p>
                 </div>
                 <div className="space-y-6">
-                  {umkmList.slice(0, 1).map((umkm, index) => (
+                  {(umkmItems || []).map((umkm) => (
                     <Card
-                      key={index}
+                      key={umkm.id}
                       className="overflow-hidden group shadow-md hover:shadow-lg transition-shadow duration-300"
                     >
                       <div className="relative h-64 w-full">
@@ -647,17 +661,32 @@ export default function Home() {
                       </div>
                       <CardHeader>
                         <CardTitle className="font-headline">
-                          {umkm.name}
+                          {umkm.namaUMKM}
                         </CardTitle>
-                        <CardDescription>{umkm.category}</CardDescription>
+                        <CardDescription>{umkm.bidangUsaha}</CardDescription>
                       </CardHeader>
                       <CardContent>
                         <p className="text-muted-foreground">
-                          {umkm.description}
+                          {umkm.deskripsiUMKM}
                         </p>
                       </CardContent>
                     </Card>
                   ))}
+                   {isLoadingUmkm && 
+                    <Card
+                      className="overflow-hidden group shadow-md"
+                    >
+                      <Skeleton className="h-64 w-full"/>
+                      <CardHeader>
+                        <Skeleton className="h-7 w-1/2"/>
+                        <Skeleton className="h-5 w-1/3"/>
+                      </CardHeader>
+                      <CardContent>
+                        <Skeleton className="h-5 w-full"/>
+                        <Skeleton className="h-5 w-3/4 mt-2"/>
+                      </CardContent>
+                    </Card>
+                   }
                 </div>
                 <div className="text-center md:text-left mt-8">
                   <Button

@@ -6,7 +6,7 @@ import { useFirestore } from '@/firebase/provider';
 import Link from "next/link";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { collection } from "firebase/firestore";
+import { collection, query, orderBy } from "firebase/firestore";
 import type { Berita } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
 
@@ -40,7 +40,7 @@ export default function BeritaPage() {
 
     const beritaCollectionRef = useMemoFirebase(() => {
         if (!firestore) return null;
-        return collection(firestore, 'Desa', desaId, 'Berita');
+        return query(collection(firestore, 'Desa', desaId, 'Berita'), orderBy('tanggalPublish', 'desc'));
     }, [firestore]);
 
     const { data: newsArticles, isLoading } = useCollection<Berita>(beritaCollectionRef);

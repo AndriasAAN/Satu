@@ -78,6 +78,7 @@ export default function AdminBeritaPage() {
              <Table>
                 <TableHeader>
                     <TableRow>
+                    <TableHead>Gambar</TableHead>
                     <TableHead>Judul Berita</TableHead>
                     <TableHead>Tanggal Publikasi</TableHead>
                     <TableHead className="text-right">Aksi</TableHead>
@@ -87,6 +88,7 @@ export default function AdminBeritaPage() {
                      {isLoading && (
                         Array.from({ length: 5 }).map((_, i) => (
                             <TableRow key={i}>
+                                <TableCell><Skeleton className="h-16 w-24" /></TableCell>
                                 <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                                 <TableCell><Skeleton className="h-5 w-32" /></TableCell>
                                 <TableCell className="text-right">
@@ -100,6 +102,13 @@ export default function AdminBeritaPage() {
                      )}
                     {!isLoading && newsArticles?.map((article) => (
                         <TableRow key={article.id}>
+                             <TableCell>
+                                <img 
+                                    src={article.image.imageUrl} 
+                                    alt={article.image.description} 
+                                    className="h-16 w-24 object-cover rounded-md"
+                                />
+                            </TableCell>
                             <TableCell className="font-medium">{article.judul}</TableCell>
                             <TableCell>
                                 {new Date(article.tanggalPublish).toLocaleDateString('id-ID', {

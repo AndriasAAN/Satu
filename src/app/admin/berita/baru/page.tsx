@@ -156,7 +156,7 @@ export default function TambahBeritaPage() {
                                 form.setValue('imageUrl', url, { shouldValidate: true });
                             }}
                             onUploading={setIsUploading}
-                            folder={`berita/${form.getValues('judul').substring(0,20) || 'temp'}`}
+                            folder={`berita`}
                         />
                     </FormControl>
                     <FormMessage />
@@ -199,5 +199,3 @@ export default function TambahBeritaPage() {
     </div>
   );
 }
-
-    

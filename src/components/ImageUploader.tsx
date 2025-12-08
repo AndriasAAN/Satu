@@ -1,7 +1,7 @@
 
 'use client';
 
-import { useState, useEffect, useRef } from 'react';
+import { useState, useRef } from 'react';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { useFirebaseApp } from '@/firebase';
 import { Input } from '@/components/ui/input';
@@ -13,25 +13,17 @@ interface ImageUploaderProps {
   onUploadSuccess: (url: string) => void;
   onUploading?: (isUploading: boolean) => void;
   folder: string;
-  initialUrl?: string | null;
 }
 
-export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl }: ImageUploaderProps) {
+export function ImageUploader({ onUploadSuccess, onUploading, folder }: ImageUploaderProps) {
   const app = useFirebaseApp();
   const storage = getStorage(app);
   const { toast } = useToast();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  const [imagePreview, setImagePreview] = useState<string | null>(initialUrl || null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-
-  useEffect(() => {
-    // Sync preview with initialUrl prop if it changes
-    if (initialUrl && initialUrl !== imagePreview) {
-      setImagePreview(initialUrl);
-    }
-  }, [initialUrl, imagePreview]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -80,7 +72,7 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
         });
         setUploadProgress(null);
         onUploading?.(false);
-        setImagePreview(initialUrl || null); // Revert preview on error
+        setImagePreview(null); // Revert preview on error
       },
       () => {
         getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
@@ -108,7 +100,6 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
 
   const isUploading = uploadProgress !== null;
   const isUploaded = !!imagePreview && !isUploading;
-  const isBlobPreview = imagePreview?.startsWith('blob:') || false;
 
   return (
     <div className="space-y-4">
@@ -164,7 +155,7 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
         </div>
       )}
 
-       {isUploaded && !isUploading && (
+       {isUploaded && (
           <p className="text-sm text-green-600 flex items-center gap-2 justify-center">
             <CheckCircle className="h-4 w-4" /> Gambar siap digunakan.
           </p>

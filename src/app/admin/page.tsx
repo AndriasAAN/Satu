@@ -1,3 +1,4 @@
+
 'use client';
 
 import { useEffect } from 'react';
@@ -42,18 +43,6 @@ export default function AdminPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  useEffect(() => {
-    // If auth state is not loading and there is no user, redirect to login
-    if (!isUserLoading && !user) {
-      toast({
-        variant: 'destructive',
-        title: 'Akses Ditolak',
-        description: 'Anda harus login untuk mengakses halaman ini.',
-      });
-      router.push('/login');
-    }
-  }, [user, isUserLoading, router, toast]);
-
   const handleLogout = () => {
     signOut(auth)
       .then(() => {
@@ -73,9 +62,16 @@ export default function AdminPage() {
   };
 
   // Show a loading state while checking for user
-  if (isUserLoading || !user) {
+  if (isUserLoading) {
     return <AdminDashboardSkeleton />;
   }
+
+    // If auth state is not loading and there is no user, redirect to login
+  if (!isUserLoading && !user) {
+    router.push('/login');
+    return <AdminDashboardSkeleton />; // Render skeleton while redirecting
+  }
+
 
   return (
     <div className="container mx-auto px-4 md:px-6 py-12">
@@ -91,7 +87,7 @@ export default function AdminPage() {
       
       <Card>
         <CardHeader>
-          <CardTitle>Selamat Datang, {user.email || 'Admin'}</CardTitle>
+          <CardTitle>Selamat Datang, {user?.email || 'Admin'}</CardTitle>
           <CardDescription>
             Dari sini Anda dapat mengelola konten yang ada di website Desa Batumarta 1.
           </CardDescription>

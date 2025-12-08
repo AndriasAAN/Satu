@@ -1,14 +1,13 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { useAuth, useUser } from '@/firebase';
-import { signInWithEmailAndPassword, AuthError } from 'firebase/auth';
-
+import { useAuth } from '@/firebase';
+import { signInWithEmailAndPassword } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import {
   Card,
@@ -45,8 +44,8 @@ export default function LoginPage() {
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: {
-      email: 'aanweb@example.com',
-      password: 'adminweb1',
+      email: '',
+      password: '',
     },
   });
 
@@ -70,6 +69,7 @@ export default function LoginPage() {
         title: 'Login Gagal',
         description: errorMessage,
       });
+    } finally {
       setIsSubmitting(false);
     }
   };

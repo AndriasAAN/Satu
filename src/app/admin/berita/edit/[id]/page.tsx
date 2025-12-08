@@ -15,7 +15,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Loader2, Save, UploadCloud, XCircle, CheckCircle, Image as ImageIcon } from 'lucide-react';
+import { ArrowLeft, Loader2, Save, UploadCloud } from 'lucide-react';
 import Link from 'next/link';
 import type { Berita } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -81,8 +81,8 @@ export default function EditBeritaPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  const [newImagePreview, setNewImagePreview] = useState<string | null>(null);
   const [newImageFile, setNewImageFile] = useState<File | null>(null);
+  const [newImagePreview, setNewImagePreview] = useState<string | null>(null); // For local blob preview
   const [error, setError] = useState<string | null>(null);
   
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -108,7 +108,7 @@ export default function EditBeritaPage() {
     mode: 'onChange',
   });
   
-  const oldImageUrl = form.watch('imageUrl');
+  const currentImageUrl = form.watch('imageUrl');
 
   useEffect(() => {
     if (article) {
@@ -134,7 +134,7 @@ export default function EditBeritaPage() {
     setNewImagePreview(URL.createObjectURL(file));
   };
   
-  const handleUpload = () => {
+  const handleUpload = async () => {
     if (!newImageFile) return;
 
     setIsUploading(true);
@@ -154,6 +154,8 @@ export default function EditBeritaPage() {
         setError('Gagal mengunggah gambar. Silakan coba lagi.');
         setIsUploading(false);
         setUploadProgress(null);
+        setNewImagePreview(null);
+        setNewImageFile(null);
       },
       () => {
         getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
@@ -312,8 +314,8 @@ export default function EditBeritaPage() {
                     
                     <div className='space-y-2'>
                         <p className="text-sm font-medium">Gambar Saat Ini:</p>
-                        {oldImageUrl ? (
-                            <img src={oldImageUrl} alt="Gambar utama saat ini" className="rounded-md object-cover w-full aspect-video border" />
+                        {currentImageUrl ? (
+                            <img src={currentImageUrl} alt="Gambar utama saat ini" className="rounded-md object-cover w-full aspect-video border" />
                         ) : (
                             <div className="aspect-video w-full flex items-center justify-center bg-muted rounded-md">
                                 <p className="text-muted-foreground text-sm">Tidak ada gambar.</p>
@@ -323,14 +325,14 @@ export default function EditBeritaPage() {
                     
                     <div className='space-y-4'>
                         <div>
-                           <Label htmlFor='file-upload' className="text-sm font-medium">Pilih Foto Baru:</Label>
+                           <Label htmlFor='file-upload' className="text-sm font-medium">Pilih Foto Baru untuk Diunggah:</Label>
                            <Input
                               id="file-upload"
                               ref={fileInputRef}
                               type="file"
                               accept="image/png, image/jpeg, image/webp"
                               onChange={handleFileChange}
-                              disabled={isUploading}
+                              disabled={isUploading || isSubmitting}
                               className="mt-2"
                             />
                         </div>
@@ -339,7 +341,7 @@ export default function EditBeritaPage() {
                             <div className='space-y-2'>
                                 <p className="text-sm font-medium">Pratinjau Baru:</p>
                                 <img src={newImagePreview} alt="Pratinjau gambar baru" className="rounded-md object-cover w-full aspect-video border" />
-                                <Button onClick={handleUpload} disabled={isUploading || isSubmitting} className="w-full">
+                                <Button type="button" onClick={handleUpload} disabled={isUploading || isSubmitting} className="w-full">
                                     {isUploading ? <><Loader2 className="mr-2 h-4 w-4 animate-spin" /> Mengunggah...</> : <><UploadCloud className="mr-2 h-4 w-4" /> Unggah & Ganti Gambar</>}
                                 </Button>
                             </div>
@@ -381,5 +383,3 @@ export default function EditBeritaPage() {
     </div>
   );
 }
-
-    

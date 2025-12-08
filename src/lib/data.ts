@@ -19,6 +19,7 @@ export type Berita = {
     description: string;
     imageHint: string;
   };
+  createdAt?: any; // Firestore ServerTimestamp
   updatedAt?: any; // Firestore ServerTimestamp
 }
 
@@ -30,17 +31,6 @@ export const navItems = [
   { name: 'UMKM', href: '/umkm' },
   { name: 'Galeri', href: '/galeri' },
   { name: 'Peta Desa', href: '/peta' },
-];
-
-export const galleryImages = [
-    findImage('gallery-kades-cup'),
-    findImage('gallery-bimtek-narkoba'),
-    findImage('gallery-pembangunan-jalan'),
-    findImage('gallery-bantuan-hamil'),
-    findImage('gallery-linmas'),
-    findImage('gallery-musyawarah'),
-    findImage('gallery-bimtek'),
-    findImage('gallery-posyandu'),
 ];
 
 export const publicServices = [
@@ -63,23 +53,6 @@ export const publicServices = [
         title: "Peta Digital Desa",
         description: "Peta digital untuk melihat lokasi penting dan direktori UMKM di Desa Batumarta 1.",
         icon: "Map"
-    }
-];
-
-export const umkmList = [
-    {
-        name: "Kedai Al Fazza",
-        category: "Cafe & Eatery",
-        description: "Cafe dan tempat makan yang menyediakan berbagai minuman dan makanan ringan. Tempat yang nyaman untuk bersantai.",
-        contact: "+62 812 7314 9574",
-        image: findImage('umkm-4')
-    },
-    {
-        name: "Ketahanan Pangan Desa Batumarta 1",
-        category: "Peternakan",
-        description: "Program ketahanan pangan di bidang Peternakan Kambing untuk meningkatkan kemandirian dan perekonomian warga.",
-        contact: "-",
-        image: findImage('umkm-kambing')
     }
 ];
 
@@ -183,14 +156,5 @@ const balaiDesaLat = -4.2043579;
 const balaiDesaLng = 104.2741977;
 
 export const mapLocations = [
-    { id: "balai_desa", name: "Kantor Kepala Desa Batumarta 1", lat: balaiDesaLat, lng: balaiDesaLng, type: "pemerintahan" },
-    ...umkmList.map((umkm, index) => ({
-        id: `umkm_${index}`,
-        name: umkm.name,
-        lat: balaiDesaLat + (Math.random() - 0.5) * 0.005, // Randomize slightly around the village center
-        lng: balaiDesaLng + (Math.random() - 0.5) * 0.005,
-        type: 'umkm'
-    }))
+    { id: "balai_desa", name: "Kantor Kepala Desa Batumarta 1", lat: balaiDesaLat, lng: balaiDesaLng, type: "pemerintahan" }
 ];
-
-    
