@@ -37,20 +37,20 @@ const nextConfig: NextConfig = {
       },
       {
         protocol: 'https',
+        hostname: 'analisnews.co.id',
+      },
+       {
+        protocol: 'https',
         hostname: 'lh3.googleusercontent.com',
       },
       {
         protocol: 'https',
         hostname: 'stasan.okukab.go.id',
       },
-      {
+       {
         protocol: 'https',
         hostname: 'radarpalembang.bacakoran.co',
-      },
-      {
-        protocol: 'https',
-        hostname: 'analisnews.co.id',
-      },
+      }
     ],
   },
   experimental: {

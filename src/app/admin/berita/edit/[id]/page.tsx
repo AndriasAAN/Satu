@@ -6,19 +6,21 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter, useParams } from 'next/navigation';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, useFirebaseApp } from '@/firebase';
 import { doc, updateDoc } from 'firebase/firestore';
+import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/hooks/use-toast';
-import { ArrowLeft, Loader2, Save } from 'lucide-react';
+import { ArrowLeft, Loader2, Save, Upload } from 'lucide-react';
 import Link from 'next/link';
 import type { Berita } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
-import { ImageUploader } from '@/components/ImageUploader';
+import Image from 'next/image';
+import { Progress } from '@/components/ui/progress';
 
 const beritaSchema = z.object({
   judul: z.string().min(10, { message: 'Judul berita minimal 10 karakter.' }),
@@ -72,10 +74,14 @@ export default function EditBeritaPage() {
   const router = useRouter();
   const params = useParams();
   const firestore = useFirestore();
+  const app = useFirebaseApp();
+  const storage = getStorage(app);
   const { toast } = useToast();
   
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isUploading, setIsUploading] = useState(false);
+  const [uploadProgress, setUploadProgress] = useState<number | null>(null);
+  const [imagePreview, setImagePreview] = useState<string | null>(null);
 
   const desaId = "Batumarta-1";
   const articleId = params.id as string;
@@ -100,14 +106,73 @@ export default function EditBeritaPage() {
 
   useEffect(() => {
     if (article) {
-      form.reset({
+      const initialValues = {
         judul: article.judul,
         isiBerita: article.isiBerita,
         imageUrl: article.image.imageUrl,
         imageDescription: article.image.description,
-      });
+      };
+      form.reset(initialValues);
+      setImagePreview(initialValues.imageUrl);
     }
   }, [article, form]);
+
+  const handleFileSelectAndUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) { // 5MB limit
+        toast({
+            variant: "destructive",
+            title: "File Terlalu Besar",
+            description: "Ukuran gambar tidak boleh melebihi 5MB.",
+        });
+        return;
+    }
+    
+    // Create a local URL for instant preview
+    const localPreviewUrl = URL.createObjectURL(file);
+    setImagePreview(localPreviewUrl);
+
+    // Start the upload process
+    const fileExtension = file.name.split('.').pop();
+    const storageRef = ref(storage, `berita/${articleId}/gambarUtama_${Date.now()}.${fileExtension}`);
+    const uploadTask = uploadBytesResumable(storageRef, file);
+
+    setIsUploading(true);
+    setUploadProgress(0);
+
+    uploadTask.on(
+      'state_changed',
+      (snapshot) => {
+        const progress = (snapshot.bytesTransferred / snapshot.totalBytes) * 100;
+        setUploadProgress(progress);
+      },
+      (error) => {
+        console.error("Upload error:", error);
+        toast({
+          variant: 'destructive',
+          title: 'Unggah Gagal',
+          description: 'Terjadi kesalahan saat mengunggah gambar. Silakan coba lagi.',
+        });
+        setIsUploading(false);
+        setUploadProgress(null);
+        setImagePreview(article?.image.imageUrl || null); // Revert to original image on error
+      },
+      () => {
+        getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
+          form.setValue('imageUrl', downloadURL, { shouldValidate: true });
+          setImagePreview(downloadURL); // Update preview with final URL
+          toast({
+            title: 'Unggah Berhasil',
+            description: 'Gambar telah berhasil diunggah. Jangan lupa simpan perubahan.',
+          });
+          setIsUploading(false);
+          setUploadProgress(null);
+        });
+      }
+    );
+  };
 
   const onSubmit = async (data: BeritaFormValues) => {
     if (!beritaDocRef) return;
@@ -212,16 +277,34 @@ export default function EditBeritaPage() {
                 render={() => (
                   <FormItem>
                     <FormLabel>Gambar Utama</FormLabel>
-                    <FormControl>
-                       <ImageUploader
-                          onUploadSuccess={(url) => {
-                            form.setValue('imageUrl', url, { shouldValidate: true });
-                          }}
-                          onUploading={setIsUploading}
-                          folder={`berita/${articleId}`}
-                          initialUrl={form.watch('imageUrl')}
-                        />
-                    </FormControl>
+                     <Card className="border-dashed p-4">
+                        <div className="space-y-4 text-center">
+                            {imagePreview && (
+                                <div className="relative w-full max-w-md mx-auto aspect-video rounded-md overflow-hidden border">
+                                    <Image src={imagePreview} alt="Pratinjau gambar" fill className="object-cover"/>
+                                </div>
+                            )}
+                            {uploadProgress !== null && (
+                                <Progress value={uploadProgress} className="w-full" />
+                            )}
+                            <div className="flex justify-center">
+                                <Button type="button" asChild variant="outline" disabled={isUploading}>
+                                    <label htmlFor="image-upload" className="cursor-pointer">
+                                        <Upload className="mr-2 h-4 w-4" />
+                                        {isUploading ? `Mengunggah... ${uploadProgress?.toFixed(0)}%` : 'Ubah Foto'}
+                                    </label>
+                                </Button>
+                                <Input 
+                                    id="image-upload" 
+                                    type="file" 
+                                    className="hidden" 
+                                    onChange={handleFileSelectAndUpload} 
+                                    accept="image/png, image/jpeg, image/webp" 
+                                    disabled={isUploading}
+                                />
+                            </div>
+                        </div>
+                     </Card>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -262,3 +345,5 @@ export default function EditBeritaPage() {
     </div>
   );
 }
+
+    

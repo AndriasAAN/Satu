@@ -1,14 +1,15 @@
 
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { useFirebaseApp } from '@/firebase';
 import { Input } from '@/components/ui/input';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
-import { UploadCloud, XCircle, CheckCircle } from 'lucide-react';
+import { UploadCloud, XCircle, CheckCircle, Upload } from 'lucide-react';
+import { Button } from './ui/button';
 
 interface ImageUploaderProps {
   onUploadSuccess: (url: string) => void;
@@ -21,6 +22,7 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
   const app = useFirebaseApp();
   const storage = getStorage(app);
   const { toast } = useToast();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
   const [imagePreview, setImagePreview] = useState<string | null>(initialUrl || null);
@@ -30,9 +32,6 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
     // Sync preview with initialUrl prop if it changes
     if (initialUrl && initialUrl !== imagePreview) {
       setImagePreview(initialUrl);
-    }
-    if (!initialUrl && imagePreview && !imagePreview.startsWith('blob:')) {
-        setImagePreview(null);
     }
   }, [initialUrl, imagePreview]);
 
@@ -104,10 +103,8 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
     e.preventDefault();
     setImagePreview(null);
     onUploadSuccess(''); // Clear the URL in the parent form
-    // Also clear the file input if possible
-    const fileInput = document.getElementById('file-upload') as HTMLInputElement;
-    if (fileInput) {
-        fileInput.value = '';
+    if (fileInputRef.current) {
+        fileInputRef.current.value = '';
     }
   }
 
@@ -120,7 +117,6 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
       <div className="relative border-2 border-dashed border-border rounded-lg p-6 text-center w-full">
         {imagePreview ? (
           <div className="relative group">
-            {/* Use standard <img> for blob previews, and next/image for http(s) URLs */}
             {isBlobPreview ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={imagePreview} alt="Pratinjau Gambar" className="rounded-md object-contain max-h-60 w-full" />
@@ -153,6 +149,7 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
         )}
          <Input
               id="file-upload"
+              ref={fileInputRef}
               type="file"
               accept="image/png, image/jpeg, image/webp"
               onChange={handleFileChange}
@@ -184,3 +181,5 @@ export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl
     </div>
   );
 }
+
+    
