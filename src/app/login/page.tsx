@@ -27,7 +27,7 @@ import {
 } from '@/components/ui/form';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/hooks/use-toast';
-import { LogIn } from 'lucide-react';
+import { LogIn, Loader2 } from 'lucide-react';
 import { initiateEmailSignIn } from '@/firebase/non-blocking-login';
 
 const loginSchema = z.object({
@@ -42,8 +42,7 @@ export default function LoginPage() {
   const auth = useAuth();
   const { user, isUserLoading } = useUser();
   const { toast } = useToast();
-  const [isLoading, setIsLoading] = useState(false);
-  const [loginError, setLoginError] = useState<AuthError | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
 
   const form = useForm<LoginFormValues>({
     resolver: zodResolver(loginSchema),
@@ -55,7 +54,7 @@ export default function LoginPage() {
 
   useEffect(() => {
     // Redirect if user is already logged in
-    if (user && !isUserLoading) {
+    if (!isUserLoading && user) {
       toast({
         title: 'Login Berhasil',
         description: 'Selamat datang kembali, Admin!',
@@ -64,43 +63,34 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router, toast]);
 
-  useEffect(() => {
-    if (loginError) {
+  const onSubmit = async (data: LoginFormValues) => {
+    setIsSubmitting(true);
+    
+    try {
+      await signInWithEmailAndPassword(auth, data.email, data.password);
+      // The useEffect above will handle the successful redirect
+    } catch (error: any) {
       let errorMessage = 'Terjadi kesalahan saat login.';
-      if (loginError.code === 'auth/user-not-found' || loginError.code === 'auth/wrong-password' || loginError.code === 'auth/invalid-credential') {
-        errorMessage = 'Email atau kata sandi yang Anda masukkan salah. Pastikan akun sudah dibuat di Firebase Console.';
+      if (error.code === 'auth/user-not-found' || error.code === 'auth/wrong-password' || error.code === 'auth/invalid-credential') {
+        errorMessage = 'Email atau kata sandi yang Anda masukkan salah.';
       }
       toast({
         variant: 'destructive',
         title: 'Login Gagal',
         description: errorMessage,
       });
-      setIsLoading(false);
-      setLoginError(null); // Reset error
+      setIsSubmitting(false);
     }
-  }, [loginError, toast]);
-
-
-  const onSubmit = (data: LoginFormValues) => {
-    setIsLoading(true);
-    // Use the non-blocking sign-in function
-    initiateEmailSignIn(auth, data.email, data.password);
-  
-    // The onAuthStateChanged listener in useUser will handle the redirect.
-    // We can add a catch here to specifically handle sign-in errors.
-    signInWithEmailAndPassword(auth, data.email, data.password)
-      .catch((error: AuthError) => {
-        setLoginError(error);
-      });
   };
 
-  // Prevent rendering form if user is already logged in and redirecting
+  // Show a loading screen while checking auth state, prevents form flash
   if (isUserLoading || user) {
-      return (
-        <div className="container flex min-h-[calc(100vh-10rem)] items-center justify-center py-12">
-            <p>Memeriksa status login...</p>
-        </div>
-      );
+    return (
+      <div className="container flex min-h-[calc(100vh-10rem)] items-center justify-center py-12">
+        <Loader2 className="h-8 w-8 animate-spin text-primary" />
+        <p className="ml-4">Memeriksa status login...</p>
+      </div>
+    );
   }
 
   return (
@@ -125,7 +115,7 @@ export default function LoginPage() {
                       <Input
                         placeholder="admin@example.com"
                         {...field}
-                        disabled={isLoading}
+                        disabled={isSubmitting}
                       />
                     </FormControl>
                     <FormMessage />
@@ -143,15 +133,25 @@ export default function LoginPage() {
                         type="password"
                         placeholder="******"
                         {...field}
-                        disabled={isLoading}
+                        disabled={isSubmitting}
                       />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              <Button type="submit" className="w-full" disabled={isLoading}>
-                {isLoading ? 'Memproses...' : <> <LogIn className="mr-2 h-4 w-4" /> Masuk </>}
+              <Button type="submit" className="w-full" disabled={isSubmitting}>
+                {isSubmitting ? (
+                  <>
+                    <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                    Memproses...
+                  </>
+                ) : (
+                  <>
+                    <LogIn className="mr-2 h-4 w-4" />
+                    Masuk
+                  </>
+                )}
               </Button>
             </form>
           </Form>

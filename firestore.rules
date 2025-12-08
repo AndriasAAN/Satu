@@ -52,10 +52,18 @@ service cloud.firestore {
 
     /**
      * Checks if the current user is the author of the document.
+     * The `resource` variable refers to the document state *before* the operation.
      */
     function isAuthor() {
-      // Compares the email in the user's auth token with the 'penulis' field in the document
       return request.auth.token.email == resource.data.penulis;
+    }
+
+    /**
+     * Checks if the data being written belongs to the current user.
+     * The `request.resource` variable refers to the document state *after* the operation.
+     */
+    function isIncomingDataOwnedByUser() {
+        return request.auth.token.email == request.resource.data.penulis;
     }
 
     /**
@@ -86,14 +94,16 @@ service cloud.firestore {
      * @description Rules for Berita (News) documents, which are subcollections of a Desa.
      * @path        /Desa/{desaId}/Berita/{beritaId}
      * @allow       (get, list) Anyone can read news articles.
-     * @allow       (create) Any signed-in user can create a news article.
-     * @allow       (update, delete) Only the author of the article can update or delete it.
-     * @principle   Enforces public read, authenticated-write, and author-only modification.
+     * @allow       (create) Any signed-in user can create a news article, as long as they are the author.
+     * @allow       (update) Only the author of the article can update it.
+     * @allow       (delete) Only the author of the article can delete it.
+     * @principle   Enforces public read, authenticated-write for creation, and author-only modification/deletion.
      */
     match /Desa/{desaId}/Berita/{beritaId} {
       allow get, list: if true;
-      allow create: if isSignedIn() && request.resource.data.desaId == desaId;
-      allow update, delete: if isSignedIn() && isAuthor();
+      allow create: if isSignedIn() && isIncomingDataOwnedByUser() && request.resource.data.desaId == desaId;
+      allow update: if isSignedIn() && isAuthor();
+      allow delete: if isSignedIn() && isAuthor();
     }
 
     /**

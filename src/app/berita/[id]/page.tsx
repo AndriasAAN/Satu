@@ -96,7 +96,6 @@ export default function BeritaDetailPage() {
             alt={article.image.description}
             fill
             className="object-cover"
-            data-ai-hint={article.image.imageHint || 'village news'}
             priority
           />
         </div>
