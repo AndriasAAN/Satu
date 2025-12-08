@@ -5,7 +5,6 @@ import { useState, useEffect } from 'react';
 import { getStorage, ref, uploadBytesResumable, getDownloadURL } from 'firebase/storage';
 import { useFirebaseApp } from '@/firebase';
 import { Input } from '@/components/ui/input';
-import { Button } from '@/components/ui/button';
 import { Progress } from '@/components/ui/progress';
 import { useToast } from '@/hooks/use-toast';
 import Image from 'next/image';
@@ -13,57 +12,51 @@ import { UploadCloud, XCircle, CheckCircle } from 'lucide-react';
 
 interface ImageUploaderProps {
   onUploadSuccess: (url: string) => void;
+  onUploading: (isUploading: boolean) => void;
   folder: string;
   initialUrl?: string;
 }
 
-export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUploaderProps) {
+export function ImageUploader({ onUploadSuccess, onUploading, folder, initialUrl }: ImageUploaderProps) {
   const app = useFirebaseApp();
   const storage = getStorage(app);
   const { toast } = useToast();
 
-  const [file, setFile] = useState<File | null>(null);
   const [uploadProgress, setUploadProgress] = useState<number | null>(null);
-  const [imageUrl, setImageUrl] = useState<string | null>(initialUrl || null);
+  const [imagePreview, setImagePreview] = useState<string | null>(initialUrl || null);
   const [error, setError] = useState<string | null>(null);
-  const [isUploading, setIsUploading] = useState(false);
 
   useEffect(() => {
+    // Sync preview with initialUrl prop
     if (initialUrl) {
-      setImageUrl(initialUrl);
+      setImagePreview(initialUrl);
     }
   }, [initialUrl]);
 
   const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const selectedFile = e.target.files?.[0];
-    if (selectedFile) {
-      if (selectedFile.size > 5 * 1024 * 1024) { // 5MB limit
+    const file = e.target.files?.[0];
+    if (file) {
+      if (file.size > 5 * 1024 * 1024) { // 5MB limit
         setError('Ukuran file tidak boleh lebih dari 5MB.');
         toast({
           variant: 'destructive',
           title: 'Gagal Memilih File',
           description: 'Ukuran file terlalu besar (maksimal 5MB).',
         });
-        setFile(null);
         return;
       }
-      setFile(selectedFile);
-      setImageUrl(URL.createObjectURL(selectedFile)); // Show local preview
-      onUploadSuccess(''); // Clear previous URL if a new file is selected
+      
       setError(null);
+      setImagePreview(URL.createObjectURL(file)); // Show local preview
+      handleUpload(file); // Start upload immediately
     }
   };
 
-  const handleUpload = () => {
-    if (!file) {
-      setError('Silakan pilih file terlebih dahulu.');
-      return;
-    }
-
+  const handleUpload = (file: File) => {
     const storageRef = ref(storage, `${folder}/${Date.now()}_${file.name}`);
     const uploadTask = uploadBytesResumable(storageRef, file);
 
-    setIsUploading(true);
+    onUploading(true);
     setUploadProgress(0);
 
     uploadTask.on(
@@ -75,7 +68,7 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
       (uploadError) => {
         console.error("Upload error:", uploadError);
         const errorMessage = uploadError.code === 'storage/unauthorized'
-          ? 'Anda tidak memiliki izin untuk mengunggah file. Pastikan aturan keamanan Storage sudah benar.'
+          ? 'Anda tidak memiliki izin untuk mengunggah file.'
           : 'Terjadi kesalahan saat mengunggah gambar.';
         
         setError(errorMessage);
@@ -85,43 +78,52 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
           description: errorMessage,
         });
         setUploadProgress(null);
-        setIsUploading(false);
+        onUploading(false);
+        setImagePreview(initialUrl || null); // Revert preview on error
       },
       () => {
         getDownloadURL(uploadTask.snapshot.ref).then((downloadURL) => {
-          setImageUrl(downloadURL);
           onUploadSuccess(downloadURL);
+          setImagePreview(downloadURL); // Update preview to permanent URL
           setUploadProgress(null);
-          setIsUploading(false);
-          setFile(null); // Clear the file after successful upload
+          onUploading(false);
           toast({
             title: 'Unggah Berhasil',
-            description: 'Gambar telah berhasil diunggah dan disimpan.',
+            description: 'Gambar telah berhasil diunggah.',
           });
         });
       }
     );
   };
 
-  const isUploaded = !!imageUrl && !file && !isUploading;
+  const isUploading = uploadProgress !== null;
+  const isUploaded = !!imagePreview && !isUploading;
 
   return (
     <div className="space-y-4">
       <div className="relative border-2 border-dashed border-border rounded-lg p-6 text-center w-full">
-        {imageUrl ? (
+        {imagePreview ? (
           <div className="relative group">
-            <Image
-              src={imageUrl}
-              alt="Pratinjau Gambar"
-              width={500}
-              height={300}
-              className="rounded-md object-contain max-h-60 w-full"
-            />
+             {/* Use standard <img> for blob URLs, and next/image for http(s) URLs */}
+            {imagePreview.startsWith('blob:') ? (
+              <img
+                src={imagePreview}
+                alt="Pratinjau Gambar"
+                className="rounded-md object-contain max-h-60 w-full"
+              />
+            ) : (
+              <Image
+                src={imagePreview}
+                alt="Pratinjau Gambar"
+                width={500}
+                height={300}
+                className="rounded-md object-contain max-h-60 w-full"
+              />
+            )}
             <button
               type="button"
               onClick={() => {
-                setImageUrl(null);
-                setFile(null);
+                setImagePreview(null);
                 onUploadSuccess(''); // Clear the URL
               }}
               className="absolute -top-3 -right-3 bg-destructive text-destructive-foreground rounded-full p-1 opacity-0 group-hover:opacity-100 transition-opacity"
@@ -135,7 +137,9 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
             <UploadCloud className="h-12 w-12" />
             <p className="text-sm">Seret & lepas gambar di sini, atau klik untuk memilih file</p>
             <p className="text-xs">PNG, JPG, WEBP (maks. 5MB)</p>
-            <Input
+          </div>
+        )}
+         <Input
               id="file-upload"
               type="file"
               accept="image/png, image/jpeg, image/webp"
@@ -143,8 +147,6 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
               className="absolute inset-0 w-full h-full opacity-0 cursor-pointer"
               disabled={isUploading}
             />
-          </div>
-        )}
       </div>
 
       {error && (
@@ -152,18 +154,12 @@ export function ImageUploader({ onUploadSuccess, folder, initialUrl }: ImageUplo
             <XCircle className="h-4 w-4"/> {error}
         </p>
       )}
-
-      {file && !isUploading && (
-        <Button onClick={handleUpload} type="button" className="w-full">
-          Unggah Gambar yang Dipilih
-        </Button>
-      )}
       
-      {isUploading && uploadProgress !== null && (
+      {isUploading && (
         <div className="space-y-2">
           <Progress value={uploadProgress} />
           <p className="text-sm text-muted-foreground text-center">
-            {uploadProgress < 100 ? `Mengunggah... ${uploadProgress.toFixed(0)}%` : 'Menyelesaikan...'}
+            {uploadProgress! < 100 ? `Mengunggah... ${uploadProgress?.toFixed(0)}%` : 'Menyelesaikan...'}
           </p>
         </div>
       )}

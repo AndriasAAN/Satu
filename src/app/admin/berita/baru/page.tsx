@@ -21,7 +21,7 @@ import { ImageUploader } from '@/components/ImageUploader';
 const beritaSchema = z.object({
   judul: z.string().min(10, { message: 'Judul berita minimal 10 karakter.' }),
   isiBerita: z.string().min(50, { message: 'Isi berita minimal 50 karakter.' }),
-  imageUrl: z.string().url({ message: 'URL gambar tidak valid. Silakan unggah gambar terlebih dahulu.' }),
+  imageUrl: z.string().url({ message: 'URL gambar tidak valid. Silakan unggah gambar terlebih dahulu.' }).min(1, { message: 'Gambar utama tidak boleh kosong.' }),
   imageDescription: z.string().min(1, { message: 'Deskripsi gambar tidak boleh kosong.' }),
 });
 
@@ -43,6 +43,7 @@ export default function TambahBeritaPage() {
       imageUrl: '',
       imageDescription: '',
     },
+    mode: 'onChange',
   });
 
   const onSubmit = async (data: BeritaFormValues) => {
@@ -142,14 +143,13 @@ export default function TambahBeritaPage() {
               <FormField
                 control={form.control}
                 name="imageUrl"
-                render={({ field }) => (
+                render={() => (
                   <FormItem>
                     <FormLabel>Gambar Utama</FormLabel>
                     <FormControl>
                         <ImageUploader
                             onUploadSuccess={(url) => {
-                                form.setValue('imageUrl', url);
-                                form.trigger('imageUrl');
+                                form.setValue('imageUrl', url, { shouldValidate: true });
                             }}
                             folder="berita"
                         />
