@@ -24,9 +24,6 @@ function BeritaGridSkeleton() {
                         <Skeleton className="h-4 w-full mb-2" />
                         <Skeleton className="h-4 w-full" />
                     </CardContent>
-                    <CardFooter>
-                        <Skeleton className="h-10 w-full" />
-                    </CardFooter>
                 </Card>
             ))}
         </div>
@@ -88,13 +85,6 @@ export default function BeritaPage() {
                             <CardContent className="flex-grow">
                                 <p className="text-muted-foreground text-sm line-clamp-3">{excerpt}</p>
                             </CardContent>
-                            <CardFooter>
-                                <Button asChild variant="secondary" className="w-full">
-                                    <Link href={`/berita/${article.id}`}>
-                                    Baca Selengkapnya
-                                    </Link>
-                                </Button>
-                            </CardFooter>
                         </Card>
                     );
                 })}
