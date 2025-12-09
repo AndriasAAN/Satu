@@ -21,6 +21,7 @@ const beritaSchema = z.object({
   judul: z.string().min(10, { message: 'Judul berita minimal 10 karakter.' }),
   isi: z.string().min(1, { message: 'Isi berita tidak boleh kosong.' }),
   gambarUrl: z.string().url({ message: 'URL gambar tidak valid.' }).min(1, { message: 'URL gambar tidak boleh kosong.' }),
+  sumberUrl: z.string().url({ message: 'URL sumber tidak valid.' }).optional().or(z.literal('')),
   kategori: z.string().min(3, { message: 'Kategori minimal 3 karakter.' }),
   penulis: z.string().min(1, { message: 'Nama penulis tidak boleh kosong.' }),
 });
@@ -103,6 +104,7 @@ export default function EditBeritaPage() {
       judul: '',
       isi: '',
       gambarUrl: '',
+      sumberUrl: '',
       kategori: '',
       penulis: '',
     },
@@ -117,6 +119,7 @@ export default function EditBeritaPage() {
         judul: article.judul,
         isi: article.isi,
         gambarUrl: article.gambarUrl,
+        sumberUrl: article.sumberUrl || '',
         kategori: article.kategori,
         penulis: article.penulis,
       });
@@ -218,9 +221,22 @@ export default function EditBeritaPage() {
                 name="isi"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Isi Berita</FormLabel>
+                    <FormLabel>Isi Berita (Deskripsi Singkat)</FormLabel>
                     <FormControl>
-                      <Textarea rows={10} {...field} disabled={isSubmitting} />
+                      <Textarea rows={5} {...field} disabled={isSubmitting} placeholder="Tulis ringkasan atau pengantar berita di sini..." />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="sumberUrl"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>URL Sumber Berita</FormLabel>
+                    <FormControl>
+                      <Input placeholder="https://sumberberita.com/link-artikel" {...field} disabled={isSubmitting} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>

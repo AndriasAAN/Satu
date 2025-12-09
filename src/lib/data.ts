@@ -11,6 +11,7 @@ export type Berita = {
   judul: string;
   isi: string;
   gambarUrl: string;
+  sumberUrl?: string;
   slug: string;
   kategori: string;
   penulis: string;

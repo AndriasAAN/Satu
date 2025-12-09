@@ -287,6 +287,11 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
     });
   };
 
+  const articleUrl = (article: Berita) => article.sumberUrl || `/berita/${article.id}`;
+  const linkTarget = (article: Berita) => article.sumberUrl ? "_blank" : "_self";
+  const linkRel = (article: Berita) => article.sumberUrl ? "noopener noreferrer" : "";
+
+
   return (
     <section id="berita">
       <div className="mb-8">
@@ -297,7 +302,7 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
       <div className="grid lg:grid-cols-2 gap-8">
         {/* Main Article */}
         <Card className="overflow-hidden flex flex-col group border rounded-lg shadow-md hover:shadow-lg transition-shadow duration-300 lg:col-span-1">
-          <Link href={`/berita/${mainArticle.id}`} className="block">
+          <Link href={articleUrl(mainArticle)} target={linkTarget(mainArticle)} rel={linkRel(mainArticle)} className="block">
             <div className="relative h-96 w-full">
               <img
                 src={mainArticle.gambarUrl}
@@ -307,7 +312,7 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
             </div>
           </Link>
           <CardHeader>
-            <Link href={`/berita/${mainArticle.id}`} className="hover:text-primary">
+            <Link href={articleUrl(mainArticle)} target={linkTarget(mainArticle)} rel={linkRel(mainArticle)} className="hover:text-primary">
               <CardTitle className="font-headline text-2xl leading-tight">
                 {mainArticle.judul}
               </CardTitle>
@@ -333,7 +338,7 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
             >
               <div className="flex flex-col sm:flex-row">
                   <div className="relative h-48 sm:h-auto sm:w-1/3 flex-shrink-0">
-                    <Link href={`/berita/${article.id}`} className="block h-full w-full">
+                    <Link href={articleUrl(article)} target={linkTarget(article)} rel={linkRel(article)} className="block h-full w-full">
                       <img
                         src={article.gambarUrl}
                         alt={`Gambar untuk ${article.judul}`}
@@ -342,7 +347,7 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
                     </Link>
                   </div>
                   <div className="p-4">
-                    <Link href={`/berita/${article.id}`} className="block">
+                    <Link href={articleUrl(article)} target={linkTarget(article)} rel={linkRel(article)} className="block">
                       <h3 className="font-headline text-lg font-semibold leading-tight group-hover:text-primary">
                         {article.judul}
                       </h3>

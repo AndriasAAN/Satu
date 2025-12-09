@@ -3,8 +3,7 @@
 import { useCollection, useMemoFirebase } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
 import Link from "next/link";
-import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { collection, query, orderBy } from "firebase/firestore";
 import { Skeleton } from '@/components/ui/skeleton';
 import type { Berita } from '@/lib/data';
@@ -62,11 +61,14 @@ export default function BeritaPage() {
                         })
                         : 'Tanggal tidak tersedia';
                     const excerpt = article.isi.substring(0, 100) + '...';
+                    const articleUrl = article.sumberUrl || `/berita/${article.id}`;
+                    const linkTarget = article.sumberUrl ? "_blank" : "_self";
+                    const linkRel = article.sumberUrl ? "noopener noreferrer" : "";
 
                     return (
                         <Card key={article.id} className="overflow-hidden flex flex-col group transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                             <div className="relative h-52 w-full bg-muted">
-                                <Link href={`/berita/${article.id}`}>
+                                <Link href={articleUrl} target={linkTarget} rel={linkRel}>
                                     <img
                                         src={article.gambarUrl}
                                         alt={`Gambar untuk ${article.judul}`}
@@ -76,7 +78,7 @@ export default function BeritaPage() {
                             </div>
                             <CardHeader>
                                 <CardTitle className="font-headline text-lg h-14 line-clamp-2">
-                                    <Link href={`/berita/${article.id}`} className="hover:text-primary transition-colors">
+                                    <Link href={articleUrl} target={linkTarget} rel={linkRel} className="hover:text-primary transition-colors">
                                         {article.judul}
                                     </Link>
                                 </CardTitle>
