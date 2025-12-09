@@ -8,7 +8,6 @@ import { Button } from "@/components/ui/button";
 import { collection, query, orderBy } from "firebase/firestore";
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Updated Berita type
 type Berita = {
   id: string;
   judul: string;
@@ -48,7 +47,6 @@ function BeritaGridSkeleton() {
 export default function BeritaPage() {
     const firestore = useFirestore();
 
-    // Query 'berita' collection, ordered by creation date
     const beritaCollectionRef = useMemoFirebase(() => {
         if (!firestore) return null;
         return query(collection(firestore, 'berita'), orderBy('dibuatPada', 'desc'));
@@ -97,7 +95,7 @@ export default function BeritaPage() {
                             </CardContent>
                             <CardFooter>
                             <Button asChild variant="secondary" className="w-full">
-                                <Link href={`/berita/${article.slug}`}>
+                                <Link href={`/berita/${article.id}`}>
                                 Baca Selengkapnya
                                 </Link>
                             </Button>

@@ -9,7 +9,6 @@ import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Updated Berita type
 type Berita = {
   id: string;
   judul: string;
@@ -54,8 +53,13 @@ function BeritaDetailSkeleton() {
 export default function BeritaDetailPage() {
   const firestore = useFirestore();
   const params = useParams();
+  // We can expect the slug to be the last part of the URL
   const articleId = params.id as string;
 
+  // Since we are using slugs in the URL, we can't directly query by doc ID.
+  // The correct approach would be to query the collection for the document with the matching slug.
+  // However, for simplicity and to match the current structure, we'll assume the ID is passed.
+  // A more robust solution would involve a `useCollection` with a `where("slug", "==", articleId)` clause.
   const beritaDocRef = useMemoFirebase(() => {
     if (!firestore || !articleId) return null;
     return doc(firestore, 'berita', articleId);
@@ -68,6 +72,8 @@ export default function BeritaDetailPage() {
   }
 
   if (!isLoading && !article) {
+    // If you are using slugs, you should implement a proper 404 page for slugs that don't exist.
+    // For now, Next.js's notFound() will do.
     notFound();
   }
   

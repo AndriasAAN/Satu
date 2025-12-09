@@ -1,6 +1,6 @@
 'use client';
 
-import { useCollection, useMemoFirebase } from '@/firebase';
+import { useCollection, useMemoFirebase, useUser } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
@@ -21,10 +21,9 @@ import {
   AlertDialogTrigger,
 } from "@/components/ui/alert-dialog"
 import { useToast } from '@/hooks/use-toast';
-import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
-import React from 'react';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
 
-// Updated Berita type to match the new structure
 type Berita = {
   id: string;
   judul: string;
@@ -38,8 +37,15 @@ type Berita = {
 export default function AdminBeritaPage() {
     const firestore = useFirestore();
     const { toast } = useToast();
+    const { user, isUserLoading } = useUser();
+    const router = useRouter();
 
-    // Query 'berita' collection, ordered by creation date
+    useEffect(() => {
+        if (!isUserLoading && !user) {
+            router.push('/login');
+        }
+    }, [isUserLoading, user, router]);
+
     const beritaCollectionRef = useMemoFirebase(() => {
         if (!firestore) return null;
         return query(collection(firestore, 'berita'), orderBy('dibuatPada', 'desc'));
@@ -51,7 +57,6 @@ export default function AdminBeritaPage() {
         if (!firestore) return;
         const docRef = doc(firestore, 'berita', articleId);
         
-        // Using a non-blocking delete for better UI experience
         deleteDoc(docRef)
           .then(() => {
             toast({
@@ -60,6 +65,7 @@ export default function AdminBeritaPage() {
             });
           })
           .catch((error) => {
+            console.error("Error deleting document:", error);
             toast({
                 variant: 'destructive',
                 title: "Gagal Menghapus",
@@ -67,6 +73,43 @@ export default function AdminBeritaPage() {
             });
           });
     };
+
+    if (isUserLoading || !user) {
+        return (
+             <div className="container mx-auto px-4 md:px-6 py-12">
+                 <Skeleton className="h-10 w-64 mb-8" />
+                 <Card>
+                    <CardContent className="p-0">
+                        <Table>
+                            <TableHeader>
+                                <TableRow>
+                                    <TableHead>Gambar</TableHead>
+                                    <TableHead>Judul Berita</TableHead>
+                                    <TableHead>Tanggal Publikasi</TableHead>
+                                    <TableHead className="text-right">Aksi</TableHead>
+                                </TableRow>
+                            </TableHeader>
+                             <TableBody>
+                                {Array.from({ length: 3 }).map((_, i) => (
+                                    <TableRow key={i}>
+                                        <TableCell><Skeleton className="h-16 w-24 rounded-md" /></TableCell>
+                                        <TableCell><Skeleton className="h-5 w-full" /></TableCell>
+                                        <TableCell><Skeleton className="h-5 w-32" /></TableCell>
+                                        <TableCell className="text-right">
+                                            <div className="flex gap-2 justify-end">
+                                                <Skeleton className="h-8 w-8" />
+                                                <Skeleton className="h-8 w-8" />
+                                            </div>
+                                        </TableCell>
+                                    </TableRow>
+                                ))}
+                            </TableBody>
+                        </Table>
+                    </CardContent>
+                 </Card>
+            </div>
+        )
+    }
 
   return (
     <div className="container mx-auto px-4 md:px-6 py-12">

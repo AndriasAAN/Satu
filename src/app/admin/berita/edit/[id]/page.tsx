@@ -17,25 +17,23 @@ import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
 
-// Schema for the news article, matching the new structure
 const beritaSchema = z.object({
   judul: z.string().min(10, { message: 'Judul berita minimal 10 karakter.' }),
-  isi: z.string().min(50, { message: 'Isi berita minimal 50 karakter.' }),
+  isi: z.string().min(1, { message: 'Isi berita tidak boleh kosong.' }),
   gambarUrl: z.string().url({ message: 'URL gambar tidak valid.' }).min(1, { message: 'URL gambar tidak boleh kosong.' }),
   kategori: z.string().min(3, { message: 'Kategori minimal 3 karakter.' }),
+  penulis: z.string().min(1, { message: 'Nama penulis tidak boleh kosong.' }),
 });
 
 type BeritaFormValues = z.infer<typeof beritaSchema>;
 
 type BeritaDoc = BeritaFormValues & {
   id: string;
-  penulis: string;
   slug: string;
   dibuatPada: any;
   diperbaruiPada: any;
 };
 
-// Slug generation function
 const generateSlug = (title: string) => {
   return title
     .toLowerCase()
@@ -106,6 +104,7 @@ export default function EditBeritaPage() {
       isi: '',
       gambarUrl: '',
       kategori: '',
+      penulis: '',
     },
     mode: 'onChange',
   });
@@ -119,6 +118,7 @@ export default function EditBeritaPage() {
         isi: article.isi,
         gambarUrl: article.gambarUrl,
         kategori: article.kategori,
+        penulis: article.penulis,
       });
     }
   }, [article, form]);
@@ -130,11 +130,15 @@ export default function EditBeritaPage() {
     setIsSubmitting(true);
     
     try {
-      const updatedArticle = {
+      const updatedArticle: any = {
         ...data,
-        slug: generateSlug(data.judul), // Regenerate slug on update
         diperbaruiPada: serverTimestamp(),
       };
+
+      // Only regenerate slug if the title has changed
+      if (article && data.judul !== article.judul) {
+        updatedArticle.slug = generateSlug(data.judul);
+      }
 
       await updateDoc(beritaDocRef, updatedArticle);
 
@@ -143,7 +147,6 @@ export default function EditBeritaPage() {
         description: 'Artikel berita telah berhasil diperbarui.',
       });
       router.push('/admin/berita');
-      router.refresh();
 
     } catch (error: any) {
       console.error("Error updating document: ", error);
@@ -245,6 +248,20 @@ export default function EditBeritaPage() {
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Kategori</FormLabel>
+                    <FormControl>
+                      <Input {...field} disabled={isSubmitting} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+              
+              <FormField
+                control={form.control}
+                name="penulis"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Penulis</FormLabel>
                     <FormControl>
                       <Input {...field} disabled={isSubmitting} />
                     </FormControl>

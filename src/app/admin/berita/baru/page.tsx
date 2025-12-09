@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm, Controller } from 'react-hook-form';
+import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
@@ -16,17 +16,16 @@ import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
 
-// Schema matches the new Firestore structure
 const beritaSchema = z.object({
   judul: z.string().min(10, { message: 'Judul berita minimal 10 karakter.' }),
-  isi: z.string().min(50, { message: 'Isi berita minimal 50 karakter.' }),
+  isi: z.string().min(1, { message: 'Isi berita tidak boleh kosong.' }),
   gambarUrl: z.string().url({ message: 'URL gambar tidak valid. Harap masukkan URL yang benar.' }).min(1, { message: 'URL gambar tidak boleh kosong.' }),
   kategori: z.string().min(3, { message: 'Kategori minimal 3 karakter.' }),
+  penulis: z.string().min(1, { message: 'Nama penulis tidak boleh kosong.' }),
 });
 
 type BeritaFormValues = z.infer<typeof beritaSchema>;
 
-// Slug function
 const generateSlug = (title: string) => {
   return title
     .toLowerCase()
@@ -48,6 +47,7 @@ export default function TambahBeritaPage() {
       isi: '',
       gambarUrl: '',
       kategori: 'Umum',
+      penulis: '',
     },
     mode: 'onChange',
   });
@@ -68,7 +68,6 @@ export default function TambahBeritaPage() {
         const newArticle = {
             ...data,
             slug: generateSlug(data.judul),
-            penulis: user.email || 'Admin',
             dibuatPada: serverTimestamp(),
             diperbaruiPada: serverTimestamp(),
         };
@@ -81,7 +80,6 @@ export default function TambahBeritaPage() {
         });
         
         router.push('/admin/berita');
-        router.refresh();
 
     } catch (error: any) {
         console.error("Error adding document: ", error);
@@ -173,6 +171,19 @@ export default function TambahBeritaPage() {
                     <FormLabel>Kategori</FormLabel>
                     <FormControl>
                       <Input placeholder="Contoh: Pembangunan, Sosial, Budaya" {...field} />
+                    </FormControl>
+                     <FormMessage />
+                  </FormItem>
+                )}
+              />
+               <FormField
+                control={form.control}
+                name="penulis"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Penulis</FormLabel>
+                    <FormControl>
+                      <Input placeholder="Nama penulis artikel" {...field} />
                     </FormControl>
                      <FormMessage />
                   </FormItem>
