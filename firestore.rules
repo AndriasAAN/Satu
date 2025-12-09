@@ -55,5 +55,27 @@ service cloud.firestore {
       // DELETE: Only admins can delete articles.
       allow delete: if isUserAdmin();
     }
+    
+    // Rule for nested collections inside 'Desa' documents
+    match /Desa/{desaId} {
+        // Allow public read access to the Berita subcollection
+        match /Berita/{beritaId} {
+            allow get, list: if true;
+            // Write rules can be added here if needed, e.g., only for admins
+            // allow write: if isUserAdmin();
+        }
+
+        // Allow public read access to the Galeri subcollection
+        match /Galeri/{galeriId} {
+            allow get, list: if true;
+            // allow write: if isUserAdmin();
+        }
+        
+        // Allow public read access to the UMKM subcollection
+        match /UMKM/{umkmId} {
+            allow get, list: if true;
+            // allow write: if isUserAdmin();
+        }
+    }
   }
 }
