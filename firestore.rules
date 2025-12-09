@@ -38,15 +38,5 @@ service cloud.firestore {
         // Hanya admin yang bisa menulis ke semua sub-koleksi
         allow write: if isAdmin();
     }
-
-
-    // ============================
-    // Default: tolak semua akses lain
-    // ============================
-    // Aturan ini sekarang menjadi kurang relevan karena sudah ada aturan
-    // yang lebih spesifik di atas, namun tetap baik untuk keamanan berlapis.
-    match /{document=**} {
-      allow read, write: if false;
-    }
   }
 }
