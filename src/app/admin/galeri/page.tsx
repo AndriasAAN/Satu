@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -18,7 +19,6 @@ import {
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
-import { ImageUploader } from '@/components/ImageUploader';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Loader2, PlusCircle, Trash2 } from 'lucide-react';
@@ -60,7 +60,6 @@ export default function AdminGaleriPage() {
 
   const [newImageUrl, setNewImageUrl] = useState('');
   const [newImageTitle, setNewImageTitle] = useState('');
-  const [isUploading, setIsUploading] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
 
   const galeriCollectionRef = useMemoFirebase(() => {
@@ -76,7 +75,7 @@ export default function AdminGaleriPage() {
       return;
     }
     if (!newImageUrl || !newImageTitle) {
-      toast({ variant: 'destructive', title: 'Gagal', description: 'Judul dan gambar tidak boleh kosong.' });
+      toast({ variant: 'destructive', title: 'Gagal', description: 'Judul dan URL gambar tidak boleh kosong.' });
       return;
     }
 
@@ -94,7 +93,6 @@ export default function AdminGaleriPage() {
       toast({ title: 'Berhasil', description: 'Gambar baru telah ditambahkan ke galeri.' });
       setNewImageUrl('');
       setNewImageTitle('');
-      // Potentially reset the ImageUploader component state if it holds its own state
     } catch (error: any) {
       console.error("Error adding document: ", error);
       toast({ variant: 'destructive', title: 'Gagal Menyimpan', description: 'Terjadi kesalahan saat menyimpan gambar.' });
@@ -129,7 +127,7 @@ export default function AdminGaleriPage() {
       <Card className="mb-12">
         <CardHeader>
           <CardTitle className='flex items-center gap-2'><PlusCircle className="h-5 w-5"/> Tambah Foto Baru</CardTitle>
-          <CardDescription>Unggah gambar baru untuk ditambahkan ke galeri publik.</CardDescription>
+          <CardDescription>Masukkan URL gambar untuk ditambahkan ke galeri publik.</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
@@ -137,21 +135,24 @@ export default function AdminGaleriPage() {
             <Input
               value={newImageTitle}
               onChange={(e) => setNewImageTitle(e.target.value)}
-              placeholder="Contoh: Penyerahan Bantuan Sosial"
+              placeholder="Contoh: Kegiatan Posyandu di Balai Desa"
               className="mt-1"
+              disabled={isSubmitting}
             />
           </div>
           <div>
-             <label className="text-sm font-medium">File Gambar</label>
-            <ImageUploader
-              folder={`galeri`}
-              onUploading={setIsUploading}
-              onUploadSuccess={(url) => setNewImageUrl(url)}
+             <label className="text-sm font-medium">URL Gambar</label>
+             <Input
+              value={newImageUrl}
+              onChange={(e) => setNewImageUrl(e.target.value)}
+              placeholder="https://contoh.com/gambar-kegiatan.jpg"
+              className="mt-1"
+              disabled={isSubmitting}
             />
           </div>
         </CardContent>
         <CardFooter>
-            <Button onClick={handleAddImage} disabled={isUploading || isSubmitting || !newImageUrl}>
+            <Button onClick={handleAddImage} disabled={isSubmitting || !newImageUrl || !newImageTitle}>
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Tambahkan ke Galeri
             </Button>
@@ -167,7 +168,7 @@ export default function AdminGaleriPage() {
           {galleryItems.map((item) => (
             <Card key={item.id} className="group">
               <div className="relative aspect-video">
-                <img src={item.urlMedia} alt={item.judul} className="object-cover w-full h-full rounded-t-lg" />
+                <img src={item.urlMedia} alt={item.judul} className="object-cover w-full h-full rounded-t-lg bg-muted" />
               </div>
               <CardHeader className="p-4">
                 <p className="font-medium truncate" title={item.judul}>{item.judul}</p>
