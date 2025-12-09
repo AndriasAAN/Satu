@@ -19,8 +19,8 @@
 // Import necessary Firebase Admin SDK modules and seed data.
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
-import type { Berita } from './data';
-import imageData from './placeholder-images.json';
+import type { Berita } from '../src/lib/data';
+import imageData from '../src/lib/placeholder-images.json';
 const placeholderImages = imageData.placeholderImages;
 
 const findImage = (id: string) => {
@@ -74,7 +74,7 @@ export const beritaSeedData: Omit<Berita, 'id'>[] = [
 // Path to your Firebase service account key file.
 // IMPORTANT: Ensure this file is secured and not publicly accessible.
 // It's recommended to use environment variables for production environments.
-const serviceAccount = require('../../serviceAccountKey.json');
+const serviceAccount = require('../serviceAccountKey.json');
 
 // The specific ID for the Desa document under which news will be added.
 const desaId = "Batumarta-1";
