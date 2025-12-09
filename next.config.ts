@@ -50,6 +50,10 @@ const nextConfig: NextConfig = {
        {
         protocol: 'https',
         hostname: 'radarpalembang.bacakoran.co',
+      },
+      {
+        protocol: 'https' ,
+        hostname: 'scontent.fplm4-1.fna.fbcdn.net'
       }
     ],
   },
