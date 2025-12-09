@@ -1,6 +1,6 @@
 'use client';
 
-import { useForm } from 'react-hook-form';
+import { useForm, Controller } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
@@ -15,16 +15,24 @@ import { useToast } from '@/hooks/use-toast';
 import { ArrowLeft, Loader2, Save } from 'lucide-react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { ImageUploader } from '@/components/ImageUploader';
 
+// Schema matches the new Firestore structure
 const beritaSchema = z.object({
   judul: z.string().min(10, { message: 'Judul berita minimal 10 karakter.' }),
-  isiBerita: z.string().min(50, { message: 'Isi berita minimal 50 karakter.' }),
-  imageUrl: z.string().url({ message: 'URL gambar tidak valid. Silakan unggah gambar terlebih dahulu.' }).min(1, { message: 'Gambar utama tidak boleh kosong.' }),
-  imageDescription: z.string().min(1, { message: 'Deskripsi gambar tidak boleh kosong.' }),
+  isi: z.string().min(50, { message: 'Isi berita minimal 50 karakter.' }),
+  gambarUrl: z.string().url({ message: 'URL gambar tidak valid. Harap masukkan URL yang benar.' }).min(1, { message: 'URL gambar tidak boleh kosong.' }),
+  kategori: z.string().min(3, { message: 'Kategori minimal 3 karakter.' }),
 });
 
 type BeritaFormValues = z.infer<typeof beritaSchema>;
+
+// Slug function
+const generateSlug = (title: string) => {
+  return title
+    .toLowerCase()
+    .replace(/ /g, '-')
+    .replace(/[^\w-]+/g, '');
+};
 
 export default function TambahBeritaPage() {
   const router = useRouter();
@@ -32,19 +40,19 @@ export default function TambahBeritaPage() {
   const { user } = useUser();
   const { toast } = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
-  const desaId = "Batumarta-1";
 
   const form = useForm<BeritaFormValues>({
     resolver: zodResolver(beritaSchema),
     defaultValues: {
       judul: '',
-      isiBerita: '',
-      imageUrl: '',
-      imageDescription: '',
+      isi: '',
+      gambarUrl: '',
+      kategori: 'Umum',
     },
     mode: 'onChange',
   });
+  
+  const imageUrlValue = form.watch('gambarUrl');
 
   const onSubmit = async (data: BeritaFormValues) => {
     if (!firestore || !user) {
@@ -55,21 +63,14 @@ export default function TambahBeritaPage() {
     setIsSubmitting(true);
 
     try {
-        const beritaCollectionRef = collection(firestore, 'Desa', desaId, 'Berita');
+        const beritaCollectionRef = collection(firestore, 'berita');
         
         const newArticle = {
-            judul: data.judul,
-            isiBerita: data.isiBerita,
-            tanggalPublish: new Date().toISOString(),
-            penulis: user.email || 'Admin Desa',
-            desaId: desaId,
-            image: {
-                imageUrl: data.imageUrl,
-                description: data.imageDescription,
-                imageHint: 'village news',
-            },
-            createdAt: serverTimestamp(),
-            updatedAt: serverTimestamp(),
+            ...data,
+            slug: generateSlug(data.judul),
+            penulis: user.email || 'Admin',
+            dibuatPada: serverTimestamp(),
+            diperbaruiPada: serverTimestamp(),
         };
 
         await addDoc(beritaCollectionRef, newArticle);
@@ -119,7 +120,7 @@ export default function TambahBeritaPage() {
                   <FormItem>
                     <FormLabel>Judul Berita</FormLabel>
                     <FormControl>
-                      <Input placeholder="Contoh: Perayaan 17 Agustus di Desa Batumarta 1" {...field} />
+                      <Input placeholder="Contoh: Perayaan 17 Agustus di Desa" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -127,7 +128,7 @@ export default function TambahBeritaPage() {
               />
               <FormField
                 control={form.control}
-                name="isiBerita"
+                name="isi"
                 render={({ field }) => (
                   <FormItem>
                     <FormLabel>Isi Berita</FormLabel>
@@ -145,39 +146,40 @@ export default function TambahBeritaPage() {
 
               <FormField
                 control={form.control}
-                name="imageUrl"
-                render={() => (
+                name="gambarUrl"
+                render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Gambar Utama</FormLabel>
+                    <FormLabel>URL Gambar Utama</FormLabel>
                     <FormControl>
-                        <ImageUploader
-                            onUploadSuccess={(url) => {
-                                form.setValue('imageUrl', url, { shouldValidate: true });
-                            }}
-                            onUploading={setIsUploading}
-                            folder={`berita`}
-                        />
+                      <Input placeholder="https://contoh.com/gambar-berita.jpg" {...field} />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
                 )}
               />
-              
+
+              {imageUrlValue && (
+                <div className="space-y-2">
+                    <FormLabel>Pratinjau Gambar</FormLabel>
+                    <img src={imageUrlValue} alt="Pratinjau" className="rounded-md border object-cover w-full max-w-sm h-auto bg-muted" />
+                </div>
+              )}
+
                <FormField
                 control={form.control}
-                name="imageDescription"
+                name="kategori"
                 render={({ field }) => (
                   <FormItem>
-                    <FormLabel>Deskripsi Gambar</FormLabel>
+                    <FormLabel>Kategori</FormLabel>
                     <FormControl>
-                      <Input placeholder="Contoh: Warga sedang mengikuti lomba balap karung." {...field} />
+                      <Input placeholder="Contoh: Pembangunan, Sosial, Budaya" {...field} />
                     </FormControl>
                      <FormMessage />
                   </FormItem>
                 )}
               />
               <div className="flex justify-end">
-                <Button type="submit" disabled={isSubmitting || isUploading}>
+                <Button type="submit" disabled={isSubmitting}>
                   {isSubmitting ? (
                     <>
                       <Loader2 className="mr-2 h-4 w-4 animate-spin" />

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useCollection, useMemoFirebase } from '@/firebase';
@@ -7,14 +6,26 @@ import Link from "next/link";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { collection, query, orderBy } from "firebase/firestore";
-import type { Berita } from '@/lib/data';
 import { Skeleton } from '@/components/ui/skeleton';
+
+// Updated Berita type
+type Berita = {
+  id: string;
+  judul: string;
+  isi: string;
+  gambarUrl: string;
+  slug: string;
+  dibuatPada: {
+    seconds: number;
+    nanoseconds: number;
+  };
+};
 
 function BeritaGridSkeleton() {
     return (
         <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
             {Array.from({ length: 8 }).map((_, i) => (
-                 <Card key={i} className="overflow-hidden flex flex-col">
+                 <Card key={i} className="overflow-hidden flex flex-col bg-muted">
                     <Skeleton className="h-52 w-full" />
                     <CardHeader>
                         <Skeleton className="h-6 w-full mb-2" />
@@ -36,11 +47,11 @@ function BeritaGridSkeleton() {
 
 export default function BeritaPage() {
     const firestore = useFirestore();
-    const desaId = "Batumarta-1";
 
+    // Query 'berita' collection, ordered by creation date
     const beritaCollectionRef = useMemoFirebase(() => {
         if (!firestore) return null;
-        return query(collection(firestore, 'Desa', desaId, 'Berita'), orderBy('tanggalPublish', 'desc'));
+        return query(collection(firestore, 'berita'), orderBy('dibuatPada', 'desc'));
     }, [firestore]);
 
     const { data: newsArticles, isLoading } = useCollection<Berita>(beritaCollectionRef);
@@ -50,7 +61,7 @@ export default function BeritaPage() {
       <div className="text-center mb-12">
         <h1 className="text-4xl md:text-5xl font-headline font-bold">Arsip Berita Desa</h1>
         <p className="text-muted-foreground mt-3 max-w-2xl mx-auto">
-          Ikuti terus perkembangan, kegiatan, dan pengumuman penting dari Pemerintah Desa Batumarta 1.
+          Ikuti terus perkembangan, kegiatan, dan pengumuman penting dari pemerintah.
         </p>
       </div>
 
@@ -59,27 +70,26 @@ export default function BeritaPage() {
         {!isLoading && newsArticles && (
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {newsArticles.map((article) => {
-                    const formattedDate = article.tanggalPublish
-                        ? new Date(article.tanggalPublish).toLocaleDateString('id-ID', {
+                    const formattedDate = article.dibuatPada
+                        ? new Date(article.dibuatPada.seconds * 1000).toLocaleDateString('id-ID', {
                             day: 'numeric',
                             month: 'long',
                             year: 'numeric',
                         })
                         : 'Tanggal tidak tersedia';
-                    const excerpt = article.isiBerita.substring(0, 100) + '...';
+                    const excerpt = article.isi.substring(0, 100) + '...';
 
                     return (
                         <Card key={article.id} className="overflow-hidden flex flex-col group transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
-                            <div className="relative h-52 w-full">
+                            <div className="relative h-52 w-full bg-muted">
                             <img
-                                src={article.image.imageUrl}
-                                alt={article.image.description}
+                                src={article.gambarUrl}
+                                alt={`Gambar untuk ${article.judul}`}
                                 className="w-full h-full object-cover"
-                                data-ai-hint={article.image.imageHint}
                             />
                             </div>
                             <CardHeader>
-                            <CardTitle className="font-headline text-lg h-14">{article.judul}</CardTitle>
+                            <CardTitle className="font-headline text-lg h-14 line-clamp-2">{article.judul}</CardTitle>
                             <CardDescription>{formattedDate}</CardDescription>
                             </CardHeader>
                             <CardContent className="flex-grow">
@@ -87,7 +97,7 @@ export default function BeritaPage() {
                             </CardContent>
                             <CardFooter>
                             <Button asChild variant="secondary" className="w-full">
-                                <Link href={`/berita/${article.id}`}>
+                                <Link href={`/berita/${article.slug}`}>
                                 Baca Selengkapnya
                                 </Link>
                             </Button>

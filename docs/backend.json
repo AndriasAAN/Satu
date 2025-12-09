@@ -1,50 +1,33 @@
 {
   "entities": {
-    "Desa": {
+    "User": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Desa",
+      "title": "User",
       "type": "object",
-      "description": "Represents the Desa Batumarta 1.",
+      "description": "Represents a user of the application, including their role.",
       "properties": {
-        "id": {
+        "uid": {
           "type": "string",
-          "description": "Unique identifier for the Desa entity."
+          "description": "The unique user ID from Firebase Authentication."
         },
-        "namaDesa": {
+        "email": {
           "type": "string",
-          "description": "Name of the village (Desa)."
+          "format": "email",
+          "description": "The user's email address."
         },
-        "sejarah": {
+        "role": {
           "type": "string",
-          "description": "Historical information about the village."
-        },
-        "demografi": {
-          "type": "string",
-          "description": "Demographic information about the village."
-        },
-        "geografis": {
-          "type": "string",
-          "description": "Geographical information about the village."
-        },
-        "potensi": {
-          "type": "string",
-          "description": "Potential and resources of the village."
+          "description": "The role of the user, e.g., 'admin' or 'user'.",
+          "enum": ["admin", "user"]
         }
       },
-      "required": [
-        "id",
-        "namaDesa",
-        "sejarah",
-        "demografi",
-        "geografis",
-        "potensi"
-      ]
+      "required": ["uid", "email", "role"]
     },
     "Berita": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "Berita",
       "type": "object",
-      "description": "Represents a news article related to Desa Batumarta 1.",
+      "description": "Represents a news article on the website.",
       "properties": {
         "id": {
           "type": "string",
@@ -52,441 +35,82 @@
         },
         "judul": {
           "type": "string",
-          "description": "Title of the news article."
+          "description": "Title of the news article, minimum 10 characters."
         },
-        "isiBerita": {
+        "isi": {
           "type": "string",
           "description": "Content of the news article."
         },
-        "tanggalPublish": {
+        "gambarUrl": {
           "type": "string",
-          "description": "Date and time when the news article was published.",
-          "format": "date-time"
+          "format": "uri",
+          "description": "External URL of the image for the news article."
+        },
+        "slug": {
+          "type": "string",
+          "description": "A URL-friendly slug generated from the title."
+        },
+        "kategori": {
+          "type": "string",
+          "description": "Category of the news article."
         },
         "penulis": {
           "type": "string",
           "description": "Author of the news article."
         },
-        "desaId": {
+        "dibuatPada": {
           "type": "string",
-          "description": "Reference to Desa. (Relationship: Desa 1:N Berita)"
+          "format": "date-time",
+          "description": "Timestamp when the article was created."
         },
-        "image": {
-          "type": "object",
-          "description": "Image associated with the news article.",
-          "properties": {
-            "imageUrl": {
-              "type": "string",
-              "format": "uri"
-            },
-            "description": {
-              "type": "string"
-            },
-            "imageHint": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "imageUrl",
-            "description",
-            "imageHint"
-          ]
+        "diperbaruiPada": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the article was last updated."
         }
       },
-      "required": [
-        "id",
-        "judul",
-        "isiBerita",
-        "tanggalPublish",
-        "penulis",
-        "desaId",
-        "image"
-      ]
-    },
-    "Galeri": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Galeri",
-      "type": "object",
-      "description": "Represents an image or video in the activity gallery.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Galeri (Gallery) entity."
-        },
-        "judul": {
-          "type": "string",
-          "description": "Title or caption of the gallery item."
-        },
-        "deskripsi": {
-          "type": "string",
-          "description": "Description of the gallery item."
-        },
-        "urlMedia": {
-          "type": "string",
-          "description": "URL of the image or video.",
-          "format": "uri"
-        },
-        "tipeMedia": {
-          "type": "string",
-          "description": "Type of media (image or video)."
-        },
-        "tanggalUnggah": {
-          "type": "string",
-          "description": "Date and time when the media was uploaded.",
-          "format": "date-time"
-        },
-        "desaId": {
-          "type": "string",
-          "description": "Reference to Desa. (Relationship: Desa 1:N Galeri)"
-        }
-      },
-      "required": [
-        "id",
-        "judul",
-        "deskripsi",
-        "urlMedia",
-        "tipeMedia",
-        "tanggalUnggah",
-        "desaId"
-      ]
-    },
-    "LayananPublik": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "LayananPublik",
-      "type": "object",
-      "description": "Represents a public service offered in Desa Batumarta 1.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the LayananPublik (Public Service) entity."
-        },
-        "namaLayanan": {
-          "type": "string",
-          "description": "Name of the public service."
-        },
-        "deskripsiLayanan": {
-          "type": "string",
-          "description": "Description of the public service."
-        },
-        "formulirUrl": {
-          "type": "string",
-          "description": "URL of the form for the public service.",
-          "format": "uri"
-        },
-        "persyaratan": {
-          "type": "string",
-          "description": "Requirements for the public service."
-        },
-        "desaId": {
-          "type": "string",
-          "description": "Reference to Desa. (Relationship: Desa 1:N LayananPublik)"
-        }
-      },
-      "required": [
-        "id",
-        "namaLayanan",
-        "deskripsiLayanan",
-        "formulirUrl",
-        "persyaratan",
-        "desaId"
-      ]
-    },
-    "UMKM": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "UMKM",
-      "type": "object",
-      "description": "Represents a micro, small, and medium enterprise in Desa Batumarta 1.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the UMKM entity."
-        },
-        "namaUMKM": {
-          "type": "string",
-          "description": "Name of the UMKM."
-        },
-        "deskripsiUMKM": {
-          "type": "string",
-          "description": "Description of the UMKM."
-        },
-        "bidangUsaha": {
-          "type": "string",
-          "description": "Field of business of the UMKM."
-        },
-        "alamat": {
-          "type": "string",
-          "description": "Address of the UMKM."
-        },
-        "kontak": {
-          "type": "string",
-          "description": "Contact information of the UMKM."
-        },
-        "desaId": {
-          "type": "string",
-          "description": "Reference to Desa. (Relationship: Desa 1:N UMKM)"
-        },
-        "image": {
-          "type": "object",
-          "description": "Image associated with the UMKM.",
-          "properties": {
-            "imageUrl": {
-              "type": "string",
-              "format": "uri"
-            },
-            "description": {
-              "type": "string"
-            },
-            "imageHint": {
-              "type": "string"
-            }
-          },
-          "required": [
-            "imageUrl",
-            "description",
-            "imageHint"
-          ]
-        }
-      },
-      "required": [
-        "id",
-        "namaUMKM",
-        "deskripsiUMKM",
-        "bidangUsaha",
-        "alamat",
-        "kontak",
-        "desaId",
-        "image"
-      ]
-    },
-    "Admin": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Admin",
-      "type": "object",
-      "description": "Represents the website administrator.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Admin entity."
-        },
-        "nama": {
-          "type": "string",
-          "description": "Name of the administrator."
-        },
-        "nomorKontak": {
-          "type": "string",
-          "description": "Contact number of the administrator."
-        },
-        "email": {
-          "type": "string",
-          "description": "Email address of the administrator.",
-          "format": "email"
-        },
-        "desaId": {
-          "type": "string",
-          "description": "Reference to Desa. (Relationship: Desa 1:N Admin)"
-        }
-      },
-      "required": [
-        "id",
-        "nama",
-        "nomorKontak",
-        "email",
-        "desaId"
-      ]
-    },
-    "Event": {
-      "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "Event",
-      "type": "object",
-      "description": "Represents an event happening in Desa Batumarta 1.",
-      "properties": {
-        "id": {
-          "type": "string",
-          "description": "Unique identifier for the Event entity."
-        },
-        "namaEvent": {
-          "type": "string",
-          "description": "Name of the event."
-        },
-        "deskripsiEvent": {
-          "type": "string",
-          "description": "Description of the event."
-        },
-        "tanggalMulai": {
-          "type": "string",
-          "description": "Start date and time of the event.",
-          "format": "date-time"
-        },
-        "tanggalSelesai": {
-          "type": "string",
-          "description": "End date and time of the event.",
-          "format": "date-time"
-        },
-        "lokasi": {
-          "type": "string",
-          "description": "Location of the event."
-        },
-        "desaId": {
-          "type": "string",
-          "description": "Reference to Desa. (Relationship: Desa 1:N Event)"
-        }
-      },
-      "required": [
-        "id",
-        "namaEvent",
-        "deskripsiEvent",
-        "tanggalMulai",
-        "tanggalSelesai",
-        "lokasi",
-        "desaId"
-      ]
+      "required": ["judul", "isi", "gambarUrl", "slug", "kategori", "penulis", "dibuatPada", "diperbaruiPada"]
     }
   },
   "auth": {
     "providers": [
-      "password",
-      "anonymous"
+      "password"
     ]
   },
   "firestore": {
     "structure": [
       {
-        "path": "/Desa/{desaId}",
+        "path": "/users/{userId}",
         "definition": {
-          "entityName": "Desa",
+          "entityName": "User",
           "schema": {
-            "$ref": "#/backend/entities/Desa"
+            "$ref": "#/backend/entities/User"
           },
-          "description": "Represents a Desa (village).",
+          "description": "Stores user profile information, including their role.",
           "params": [
             {
-              "name": "desaId",
-              "description": "Unique identifier for the Desa document."
+              "name": "userId",
+              "description": "Corresponds to the user's Firebase Auth UID."
             }
           ]
         }
       },
       {
-        "path": "/Desa/{desaId}/Berita/{beritaId}",
+        "path": "/berita/{beritaId}",
         "definition": {
           "entityName": "Berita",
           "schema": {
             "$ref": "#/backend/entities/Berita"
           },
-          "description": "Represents a news article related to a specific Desa. Includes denormalized 'desaId' for authorization independence.",
+          "description": "Stores news articles for the website.",
           "params": [
-            {
-              "name": "desaId",
-              "description": "Unique identifier for the Desa document."
-            },
             {
               "name": "beritaId",
-              "description": "Unique identifier for the Berita document."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/Desa/{desaId}/Galeri/{galeriId}",
-        "definition": {
-          "entityName": "Galeri",
-          "schema": {
-            "$ref": "#/backend/entities/Galeri"
-          },
-          "description": "Represents a gallery item (image or video) related to a specific Desa. Includes denormalized 'desaId' for authorization independence.",
-          "params": [
-            {
-              "name": "desaId",
-              "description": "Unique identifier for the Desa document."
-            },
-            {
-              "name": "galeriId",
-              "description": "Unique identifier for the Galeri document."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/Desa/{desaId}/LayananPublik/{layananPublikId}",
-        "definition": {
-          "entityName": "LayananPublik",
-          "schema": {
-            "$ref": "#/backend/entities/LayananPublik"
-          },
-          "description": "Represents a public service offered in a specific Desa. Includes denormalized 'desaId' for authorization independence.",
-          "params": [
-            {
-              "name": "desaId",
-              "description": "Unique identifier for the Desa document."
-            },
-            {
-              "name": "layananPublikId",
-              "description": "Unique identifier for the LayananPublik document."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/Desa/{desaId}/UMKM/{umkmId}",
-        "definition": {
-          "entityName": "UMKM",
-          "schema": {
-            "$ref": "#/backend/entities/UMKM"
-          },
-          "description": "Represents a UMKM (micro, small, and medium enterprise) in a specific Desa. Includes denormalized 'desaId' for authorization independence.",
-          "params": [
-            {
-              "name": "desaId",
-              "description": "Unique identifier for the Desa document."
-            },
-            {
-              "name": "umkmId",
-              "description": "Unique identifier for the UMKM document."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/Desa/{desaId}/Admin/{adminId}",
-        "definition": {
-          "entityName": "Admin",
-          "schema": {
-            "$ref": "#/backend/entities/Admin"
-          },
-          "description": "Represents an administrator for a specific Desa. Includes denormalized 'desaId' for authorization independence.",
-          "params": [
-            {
-              "name": "desaId",
-              "description": "Unique identifier for the Desa document."
-            },
-            {
-              "name": "adminId",
-              "description": "Unique identifier for the Admin document."
-            }
-          ]
-        }
-      },
-      {
-        "path": "/Desa/{desaId}/Event/{eventId}",
-        "definition": {
-          "entityName": "Event",
-          "schema": {
-            "$ref": "#/backend/entities/Event"
-          },
-          "description": "Represents an event happening in a specific Desa. Includes denormalized 'desaId' for authorization independence.",
-          "params": [
-            {
-              "name": "desaId",
-              "description": "Unique identifier for the Desa document."
-            },
-            {
-              "name": "eventId",
-              "description": "Unique identifier for the Event document."
+              "description": "Unique identifier for the news article document."
             }
           ]
         }
       }
-    ],
-    "reasoning": "This Firestore structure is designed to support the Batumarta Satu Digital website. It prioritizes authorization independence and simplifies security rules. The core concept is to structure data around the `Desa` (village) entity and its associated data like news, gallery items, public services, UMKM listings, events and admins. Each entity is stored in a collection related to specific `desaId`, and this `desaId` is copied/denormalized to all child entities to ensure authorization independence. This allows for secure listing and data management within a specific Desa context without relying on complex `get()` calls in security rules.\n\nAuthorization Independence:\nEach subcollection document (Berita, Galeri, LayananPublik, UMKM, Admin, Event) includes the `desaId` which is denormalized. This allows security rules to validate the association with the relevant Desa without needing to read the Desa document itself.\n\nQAPs (Rules are not Filters):\nThe structure uses path-based access control to ensure secure list operations. By associating all data to a specific `desaId`, it's possible to limit list access to only the data associated with a Desa. The top level collection is `Desa` and all sub collections are strictly associated with this `Desa`."
+    ]
   }
 }

@@ -1,4 +1,3 @@
-
 'use client';
 
 import { useCollection, useMemoFirebase } from '@/firebase';
@@ -6,8 +5,7 @@ import { useFirestore } from '@/firebase/provider';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { collection, deleteDoc, doc } from 'firebase/firestore';
-import type { Berita } from '@/lib/data';
+import { collection, deleteDoc, doc, query, orderBy } from 'firebase/firestore';
 import { Skeleton } from '@/components/ui/skeleton';
 import { PlusCircle, Edit, Trash2, ArrowLeft } from 'lucide-react';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
@@ -26,29 +24,48 @@ import { useToast } from '@/hooks/use-toast';
 import { deleteDocumentNonBlocking } from '@/firebase/non-blocking-updates';
 import React from 'react';
 
+// Updated Berita type to match the new structure
+type Berita = {
+  id: string;
+  judul: string;
+  gambarUrl: string;
+  dibuatPada: {
+    seconds: number;
+    nanoseconds: number;
+  };
+};
 
 export default function AdminBeritaPage() {
     const firestore = useFirestore();
-    const desaId = "Batumarta-1";
     const { toast } = useToast();
 
+    // Query 'berita' collection, ordered by creation date
     const beritaCollectionRef = useMemoFirebase(() => {
         if (!firestore) return null;
-        return collection(firestore, 'Desa', desaId, 'Berita');
+        return query(collection(firestore, 'berita'), orderBy('dibuatPada', 'desc'));
     }, [firestore]);
 
     const { data: newsArticles, isLoading } = useCollection<Berita>(beritaCollectionRef);
 
     const handleDelete = (articleId: string) => {
         if (!firestore) return;
-        const docRef = doc(firestore, 'Desa', desaId, 'Berita', articleId);
+        const docRef = doc(firestore, 'berita', articleId);
         
-        deleteDocumentNonBlocking(docRef);
-
-        toast({
-            title: "Berita Dihapus",
-            description: "Artikel berita telah berhasil dihapus.",
-        });
+        // Using a non-blocking delete for better UI experience
+        deleteDoc(docRef)
+          .then(() => {
+            toast({
+                title: "Berita Dihapus",
+                description: "Artikel berita telah berhasil dihapus.",
+            });
+          })
+          .catch((error) => {
+            toast({
+                variant: 'destructive',
+                title: "Gagal Menghapus",
+                description: "Terjadi kesalahan. Pastikan Anda memiliki izin untuk menghapus.",
+            });
+          });
     };
 
   return (
@@ -86,9 +103,9 @@ export default function AdminBeritaPage() {
                 </TableHeader>
                 <TableBody>
                      {isLoading && (
-                        Array.from({ length: 5 }).map((_, i) => (
+                        Array.from({ length: 3 }).map((_, i) => (
                             <TableRow key={i}>
-                                <TableCell><Skeleton className="h-16 w-24" /></TableCell>
+                                <TableCell><Skeleton className="h-16 w-24 rounded-md" /></TableCell>
                                 <TableCell><Skeleton className="h-5 w-full" /></TableCell>
                                 <TableCell><Skeleton className="h-5 w-32" /></TableCell>
                                 <TableCell className="text-right">
@@ -104,16 +121,16 @@ export default function AdminBeritaPage() {
                         <TableRow key={article.id}>
                              <TableCell>
                                 <img 
-                                    src={article.image.imageUrl} 
-                                    alt={article.image.description} 
-                                    className="h-16 w-24 object-cover rounded-md"
+                                    src={article.gambarUrl} 
+                                    alt={`Gambar untuk ${article.judul}`} 
+                                    className="h-16 w-24 object-cover rounded-md bg-muted"
                                 />
                             </TableCell>
                             <TableCell className="font-medium">{article.judul}</TableCell>
                             <TableCell>
-                                {new Date(article.tanggalPublish).toLocaleDateString('id-ID', {
+                                {article.dibuatPada ? new Date(article.dibuatPada.seconds * 1000).toLocaleDateString('id-ID', {
                                     day: 'numeric', month: 'long', year: 'numeric'
-                                })}
+                                }) : 'Invalid Date'}
                             </TableCell>
                             <TableCell className="text-right">
                                 <div className="flex gap-2 justify-end">
@@ -132,7 +149,7 @@ export default function AdminBeritaPage() {
                                             <AlertDialogHeader>
                                             <AlertDialogTitle>Anda yakin ingin menghapus?</AlertDialogTitle>
                                             <AlertDialogDescription>
-                                                Tindakan ini tidak bisa dibatalkan. Artikel berita akan dihapus secara permanen.
+                                                Tindakan ini tidak bisa dibatalkan. Artikel berita akan dihapus secara permanen dari database.
                                             </AlertDialogDescription>
                                             </AlertDialogHeader>
                                             <AlertDialogFooter>
@@ -151,7 +168,7 @@ export default function AdminBeritaPage() {
             </Table>
              {!isLoading && !newsArticles?.length && (
                 <div className="text-center py-16 text-muted-foreground">
-                    Belum ada berita.
+                    Belum ada berita. Silakan tambahkan berita baru.
                 </div>
              )}
         </CardContent>
