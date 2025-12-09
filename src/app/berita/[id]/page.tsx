@@ -8,19 +8,7 @@ import { doc } from 'firebase/firestore';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
-
-type Berita = {
-  id: string;
-  judul: string;
-  isi: string;
-  gambarUrl: string;
-  kategori: string;
-  penulis: string;
-  dibuatPada: {
-    seconds: number;
-    nanoseconds: number;
-  };
-};
+import type { Berita as BeritaType } from '@/lib/data';
 
 function BeritaDetailSkeleton() {
     return (
@@ -53,34 +41,28 @@ function BeritaDetailSkeleton() {
 export default function BeritaDetailPage() {
   const firestore = useFirestore();
   const params = useParams();
-  // We can expect the slug to be the last part of the URL
   const articleId = params.id as string;
+  const desaId = "Batumarta-1";
 
-  // Since we are using slugs in the URL, we can't directly query by doc ID.
-  // The correct approach would be to query the collection for the document with the matching slug.
-  // However, for simplicity and to match the current structure, we'll assume the ID is passed.
-  // A more robust solution would involve a `useCollection` with a `where("slug", "==", articleId)` clause.
   const beritaDocRef = useMemoFirebase(() => {
     if (!firestore || !articleId) return null;
-    return doc(firestore, 'berita', articleId);
+    return doc(firestore, 'Desa', desaId, 'Berita', articleId);
   }, [firestore, articleId]);
 
-  const { data: article, isLoading } = useDoc<Berita>(beritaDocRef);
+  const { data: article, isLoading } = useDoc<BeritaType>(beritaDocRef);
 
   if (isLoading) {
     return <BeritaDetailSkeleton />;
   }
 
   if (!isLoading && !article) {
-    // If you are using slugs, you should implement a proper 404 page for slugs that don't exist.
-    // For now, Next.js's notFound() will do.
     notFound();
   }
   
   if (!article) return <BeritaDetailSkeleton />;
 
-  const formattedDate = article.dibuatPada
-    ? new Date(article.dibuatPada.seconds * 1000).toLocaleDateString('id-ID', {
+  const formattedDate = article.tanggalPublish
+    ? new Date(article.tanggalPublish).toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -109,23 +91,19 @@ export default function BeritaDetailPage() {
                 <User className="h-4 w-4 mr-2" />
                 <span>{article.penulis}</span>
             </div>
-             <div className="flex items-center">
-                <Tag className="h-4 w-4 mr-2" />
-                <span>{article.kategori}</span>
-            </div>
           </div>
         </header>
 
         <div className="relative h-64 md:h-96 w-full mb-8 rounded-lg overflow-hidden shadow-lg bg-muted">
           <img
-            src={article.gambarUrl}
+            src={article.image.imageUrl}
             alt={`Gambar untuk ${article.judul}`}
             className="w-full h-full object-cover"
           />
         </div>
 
         <div className="prose prose-lg max-w-none mx-auto text-foreground/80 leading-relaxed whitespace-pre-wrap">
-            <p>{article.isi}</p>
+            <p>{article.isiBerita}</p>
         </div>
       </article>
     </div>

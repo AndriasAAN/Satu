@@ -7,18 +7,7 @@ import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle }
 import { Button } from "@/components/ui/button";
 import { collection, query, orderBy } from "firebase/firestore";
 import { Skeleton } from '@/components/ui/skeleton';
-
-type Berita = {
-  id: string;
-  judul: string;
-  isi: string;
-  gambarUrl: string;
-  slug: string;
-  dibuatPada: {
-    seconds: number;
-    nanoseconds: number;
-  };
-};
+import type { Berita as BeritaType } from '@/lib/data';
 
 function BeritaGridSkeleton() {
     return (
@@ -46,13 +35,14 @@ function BeritaGridSkeleton() {
 
 export default function BeritaPage() {
     const firestore = useFirestore();
+    const desaId = "Batumarta-1";
 
     const beritaCollectionRef = useMemoFirebase(() => {
         if (!firestore) return null;
-        return query(collection(firestore, 'berita'), orderBy('dibuatPada', 'desc'));
+        return query(collection(firestore, 'Desa', desaId, 'Berita'), orderBy('tanggalPublish', 'desc'));
     }, [firestore]);
 
-    const { data: newsArticles, isLoading } = useCollection<Berita>(beritaCollectionRef);
+    const { data: newsArticles, isLoading } = useCollection<BeritaType>(beritaCollectionRef);
 
   return (
     <div className="container mx-auto px-4 md:px-6 py-12 md:py-20">
@@ -68,21 +58,21 @@ export default function BeritaPage() {
         {!isLoading && newsArticles && (
             <div className="grid gap-8 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
                 {newsArticles.map((article) => {
-                    const formattedDate = article.dibuatPada
-                        ? new Date(article.dibuatPada.seconds * 1000).toLocaleDateString('id-ID', {
+                    const formattedDate = article.tanggalPublish
+                        ? new Date(article.tanggalPublish).toLocaleDateString('id-ID', {
                             day: 'numeric',
                             month: 'long',
                             year: 'numeric',
                         })
                         : 'Tanggal tidak tersedia';
-                    const excerpt = article.isi.substring(0, 100) + '...';
+                    const excerpt = article.isiBerita.substring(0, 100) + '...';
 
                     return (
                         <Card key={article.id} className="overflow-hidden flex flex-col group transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                             <div className="relative h-52 w-full bg-muted">
                             <img
-                                src={article.gambarUrl}
-                                alt={`Gambar untuk ${article.judul}`}
+                                src={article.image.imageUrl}
+                                alt={article.image.description}
                                 className="w-full h-full object-cover"
                             />
                             </div>
