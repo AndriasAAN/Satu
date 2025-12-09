@@ -47,7 +47,7 @@ export default function TambahBeritaPage() {
       isi: '',
       gambarUrl: '',
       kategori: 'Umum',
-      penulis: '',
+      penulis: user?.email || '',
     },
     mode: 'onChange',
   });
@@ -67,7 +67,6 @@ export default function TambahBeritaPage() {
     const newArticle = {
         ...data,
         slug: generateSlug(data.judul),
-        penulis: user.email, // Set author from logged in user
         dibuatPada: serverTimestamp(),
         diperbaruiPada: serverTimestamp(),
     };
@@ -190,7 +189,7 @@ export default function TambahBeritaPage() {
                   <FormItem>
                     <FormLabel>Penulis</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nama penulis artikel" {...field} disabled={true} value={user?.email || ''} />
+                      <Input placeholder="Nama penulis artikel" {...field} />
                     </FormControl>
                      <FormMessage />
                   </FormItem>
