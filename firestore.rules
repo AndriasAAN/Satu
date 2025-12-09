@@ -1,61 +1,38 @@
+
 rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Koleksi berita: dapat dibaca publik, hanya dapat ditulis oleh pengguna yang terotentikasi
+    // Helper: cek apakah UID admin
+    function isAdmin() {
+      return request.auth != null
+        && request.auth.uid == "pNO1ZSHNrtYs0KYuQmbE5fQYswG3";
+    }
+
+    // ============================
+    // Koleksi berita
+    // ============================
     match /berita/{id} {
 
-      // Siapa saja boleh membaca berita
+      // Publik boleh baca
       allow get, list: if true;
 
-      // Hanya pengguna yang terotentikasi yang dapat membuat, memperbarui, atau menghapus
-      // dengan validasi data yang masuk.
-      allow write: if request.auth != null
+      // Hanya admin boleh create/update/delete
+      allow create, update, delete: if isAdmin()
         && request.resource.data.judul is string
         && request.resource.data.judul.size() >= 5
         && request.resource.data.isi is string
         && request.resource.data.gambarUrl is string
-        && request.resource.data.gambarUrl.matches('^https?://.*')
+        && request.resource.data.gambarUrl.matches('^http.*')
         && request.resource.data.slug is string
-        && request.resource.data.penulis is string
-        && request.resource.data.kategori is string
-        && request.resource.data.dibuatPada is timestamp
-        && request.resource.data.diperbaruiPada is timestamp;
+        && request.resource.data.penulis is string;
     }
 
-    // Aturan untuk koleksi pengguna, hanya dapat dibaca/ditulis oleh admin atau pemilik data
-    match /users/{userId} {
-      allow read, write: if request.auth != null && (request.auth.uid == userId || isAdmin());
-    }
-
-    // Fungsi bantuan untuk memeriksa peran admin
-    function isAdmin() {
-      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-    
-    // Aturan untuk sub-koleksi di dalam dokumen Desa
-    match /Desa/{desaId} {
-        // Izinkan akses baca publik ke sub-koleksi Berita
-        match /Berita/{beritaId} {
-            allow get, list: if true;
-        }
-
-        // Izinkan akses baca publik ke sub-koleksi Galeri
-        match /Galeri/{galeriId} {
-            allow get, list: if true;
-        }
-        
-        // Izinkan akses baca publik ke sub-koleksi UMKM
-        match /UMKM/{umkmId} {
-            allow get, list: if true;
-        }
-    }
-    
-    // Secara default, tolak semua akses baca/tulis ke koleksi lain
+    // ============================
+    // Default: tolak semua akses lain
+    // ============================
     match /{document=**} {
-      // Izinkan jika path cocok dengan aturan di atas, jika tidak, tolak.
-      // Aturan ini ada di sini sebagai fallback, tetapi aturan yang lebih spesifik di atas
-      // akan dievaluasi terlebih dahulu.
+      allow read, write: if false;
     }
   }
 }
