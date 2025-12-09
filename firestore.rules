@@ -17,8 +17,10 @@ service cloud.firestore {
         && request.resource.data.gambarUrl is string
         && request.resource.data.gambarUrl.matches('^https?://.*')
         && request.resource.data.slug is string
-        && request.resource.data.penulis is string;
-
+        && request.resource.data.penulis is string
+        && request.resource.data.kategori is string
+        && request.resource.data.dibuatPada is timestamp
+        && request.resource.data.diperbaruiPada is timestamp;
     }
 
     // Aturan untuk koleksi pengguna, hanya dapat dibaca/ditulis oleh admin atau pemilik data
