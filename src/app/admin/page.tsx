@@ -11,6 +11,7 @@ import { LogOut, Newspaper, LayoutDashboard, GalleryHorizontal, Store } from 'lu
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
+import Image from 'next/image';
 
 function AdminDashboardSkeleton() {
     return (
@@ -98,6 +99,15 @@ export default function AdminPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
+            <div className="mb-8 relative aspect-video w-full max-w-4xl mx-auto rounded-lg overflow-hidden shadow-lg">
+                <Image 
+                    src="https://radarpalembang.bacakoran.co/upload/a052d745a48d3f8e4977979c39ae861a.jpg"
+                    alt="Suasana Desa Batumarta"
+                    layout="fill"
+                    objectFit="cover"
+                    priority
+                />
+            </div>
           <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
             <Link href="/admin/berita" passHref>
                 <Card className="hover:shadow-md hover:border-primary/50 transition-all">
