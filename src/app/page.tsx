@@ -390,7 +390,6 @@ export default function Home() {
   const [publicComplaints, setPublicComplaints] = useState(initialComplaints);
 
   const firestore = useFirestore();
-  const desaId = "Batumarta-1";
 
   const newsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
@@ -399,6 +398,7 @@ export default function Home() {
 
   const umkmQuery = useMemoFirebase(() => {
     if (!firestore) return null;
+    const desaId = "Batumarta-1";
     return query(collection(firestore, 'Desa', desaId, 'UMKM'), limit(1));
   }, [firestore]);
 
