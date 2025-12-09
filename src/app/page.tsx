@@ -1,4 +1,3 @@
-
 'use client';
 
 import Link from 'next/link';
@@ -14,8 +13,8 @@ import {
   publicServices,
   eventCalendar,
   publicComplaints as initialComplaints,
-  Berita,
 } from '@/lib/data';
+import type { Berita } from '@/lib/data';
 import {
   ArrowRight,
   Calendar,
@@ -279,8 +278,9 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
   const mainArticle = newsArticles[0];
   const sideArticles = newsArticles.slice(1, 3);
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('id-ID', {
+  const formatDate = (timestamp: any) => {
+    if (!timestamp || !timestamp.seconds) return 'Tanggal tidak tersedia';
+    return new Date(timestamp.seconds * 1000).toLocaleDateString('id-ID', {
       day: 'numeric',
       month: 'long',
       year: 'numeric',
@@ -300,10 +300,9 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
           <Link href={`/berita/${mainArticle.id}`} className="block">
             <div className="relative h-96 w-full">
               <img
-                src={mainArticle.image.imageUrl}
-                alt={mainArticle.image.description}
+                src={mainArticle.gambarUrl}
+                alt={`Gambar untuk ${mainArticle.judul}`}
                 className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-                data-ai-hint={mainArticle.image.imageHint}
               />
             </div>
           </Link>
@@ -315,12 +314,12 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
             </Link>
             <CardDescription className="flex items-center text-sm pt-2">
               <Calendar className="h-4 w-4 mr-2" />
-              {formatDate(mainArticle.tanggalPublish)}
+              {formatDate(mainArticle.dibuatPada)}
             </CardDescription>
           </CardHeader>
           <CardContent className="flex-grow">
             <p className="text-muted-foreground line-clamp-3">
-              {mainArticle.isiBerita}
+              {mainArticle.isi}
             </p>
           </CardContent>
         </Card>
@@ -336,10 +335,9 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
                 <div className="flex flex-col sm:flex-row">
                   <div className="relative h-48 sm:h-auto sm:w-1/3 flex-shrink-0">
                     <img
-                      src={article.image.imageUrl}
-                      alt={article.image.description}
+                      src={article.gambarUrl}
+                      alt={`Gambar untuk ${article.judul}`}
                       className="w-full h-full object-cover"
-                      data-ai-hint={article.image.imageHint}
                     />
                   </div>
                   <div className="p-4">
@@ -347,10 +345,10 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
                       {article.judul}
                     </h3>
                     <p className="text-xs text-muted-foreground mt-1">
-                      {formatDate(article.tanggalPublish)}
+                      {formatDate(article.dibuatPada)}
                     </p>
                     <p className="text-sm text-muted-foreground mt-2 line-clamp-2">
-                      {article.isiBerita}
+                      {article.isi}
                     </p>
                   </div>
                 </div>
@@ -396,7 +394,7 @@ export default function Home() {
 
   const newsQuery = useMemoFirebase(() => {
     if (!firestore) return null;
-    return query(collection(firestore, 'Desa', desaId, 'Berita'), orderBy('tanggalPublish', 'desc'), limit(3));
+    return query(collection(firestore, 'berita'), orderBy('dibuatPada', 'desc'), limit(3));
   }, [firestore]);
 
   const umkmQuery = useMemoFirebase(() => {

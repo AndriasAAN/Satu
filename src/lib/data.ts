@@ -1,4 +1,3 @@
-
 import imageData from './placeholder-images.json';
 const placeholderImages = imageData.placeholderImages;
 
@@ -10,17 +9,13 @@ const findImage = (id: string) => {
 export type Berita = {
   id: string;
   judul: string;
-  isiBerita: string;
-  tanggalPublish: string; // ISO string date
+  isi: string;
+  gambarUrl: string;
+  slug: string;
+  kategori: string;
   penulis: string;
-  desaId: string;
-  image: {
-    imageUrl: string;
-    description: string;
-    imageHint: string;
-  };
-  createdAt?: any; // Firestore ServerTimestamp
-  updatedAt?: any; // Firestore ServerTimestamp
+  dibuatPada: any; // Firestore ServerTimestamp
+  diperbaruiPada: any; // Firestore ServerTimestamp
 }
 
 export const navItems = [

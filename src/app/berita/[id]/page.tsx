@@ -8,7 +8,7 @@ import { doc } from 'firebase/firestore';
 import Link from 'next/link';
 import { notFound, useParams } from 'next/navigation';
 import { Skeleton } from '@/components/ui/skeleton';
-import type { Berita as BeritaType } from '@/lib/data';
+import type { Berita } from '@/lib/data';
 
 function BeritaDetailSkeleton() {
     return (
@@ -42,14 +42,13 @@ export default function BeritaDetailPage() {
   const firestore = useFirestore();
   const params = useParams();
   const articleId = params.id as string;
-  const desaId = "Batumarta-1";
 
   const beritaDocRef = useMemoFirebase(() => {
     if (!firestore || !articleId) return null;
-    return doc(firestore, 'Desa', desaId, 'Berita', articleId);
+    return doc(firestore, 'berita', articleId);
   }, [firestore, articleId]);
 
-  const { data: article, isLoading } = useDoc<BeritaType>(beritaDocRef);
+  const { data: article, isLoading } = useDoc<Berita>(beritaDocRef);
 
   if (isLoading) {
     return <BeritaDetailSkeleton />;
@@ -61,8 +60,8 @@ export default function BeritaDetailPage() {
   
   if (!article) return <BeritaDetailSkeleton />;
 
-  const formattedDate = article.tanggalPublish
-    ? new Date(article.tanggalPublish).toLocaleDateString('id-ID', {
+  const formattedDate = article.dibuatPada
+    ? new Date(article.dibuatPada.seconds * 1000).toLocaleDateString('id-ID', {
         day: 'numeric',
         month: 'long',
         year: 'numeric',
@@ -87,6 +86,10 @@ export default function BeritaDetailPage() {
                 <Calendar className="h-4 w-4 mr-2" />
                 <span>{formattedDate}</span>
             </div>
+             <div className="flex items-center">
+                <Tag className="h-4 w-4 mr-2" />
+                <span>{article.kategori}</span>
+            </div>
             <div className="flex items-center">
                 <User className="h-4 w-4 mr-2" />
                 <span>{article.penulis}</span>
@@ -96,14 +99,14 @@ export default function BeritaDetailPage() {
 
         <div className="relative h-64 md:h-96 w-full mb-8 rounded-lg overflow-hidden shadow-lg bg-muted">
           <img
-            src={article.image.imageUrl}
+            src={article.gambarUrl}
             alt={`Gambar untuk ${article.judul}`}
             className="w-full h-full object-cover"
           />
         </div>
 
         <div className="prose prose-lg max-w-none mx-auto text-foreground/80 leading-relaxed whitespace-pre-wrap">
-            <p>{article.isiBerita}</p>
+            <p>{article.isi}</p>
         </div>
       </article>
     </div>
