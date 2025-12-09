@@ -67,6 +67,9 @@ export default function BeritaDetailPage() {
         year: 'numeric',
       })
     : 'Tanggal tidak tersedia';
+  
+  // Split the content by newline characters to create paragraphs
+  const paragraphs = article.isi.split('\n').filter(p => p.trim() !== '');
 
   return (
     <div className="container mx-auto px-4 md:px-6 py-12 md:py-20">
@@ -105,8 +108,10 @@ export default function BeritaDetailPage() {
           />
         </div>
 
-        <div className="prose prose-lg max-w-none mx-auto text-foreground/80 leading-relaxed whitespace-pre-wrap">
-            <p>{article.isi}</p>
+        <div className="prose prose-lg max-w-none mx-auto text-foreground/80 leading-relaxed">
+            {paragraphs.map((paragraph, index) => (
+              <p key={index}>{paragraph}</p>
+            ))}
         </div>
       </article>
     </div>
