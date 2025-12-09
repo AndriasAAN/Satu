@@ -99,12 +99,13 @@ export default function AdminPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-            <div className="mb-8 relative aspect-video w-full max-w-4xl mx-auto rounded-lg overflow-hidden shadow-lg">
+            <div className="mb-8 w-full max-w-4xl mx-auto">
                 <Image 
                     src="https://radarpalembang.bacakoran.co/upload/a052d745a48d3f8e4977979c39ae861a.jpg"
                     alt="Suasana Desa Batumarta"
-                    layout="fill"
-                    objectFit="cover"
+                    width={1280}
+                    height={720}
+                    className="rounded-lg shadow-lg object-contain w-full h-auto"
                     priority
                 />
             </div>
