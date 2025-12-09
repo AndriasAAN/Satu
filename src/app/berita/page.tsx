@@ -69,25 +69,31 @@ export default function BeritaPage() {
                     return (
                         <Card key={article.id} className="overflow-hidden flex flex-col group transition-all duration-300 hover:shadow-lg hover:-translate-y-1">
                             <div className="relative h-52 w-full bg-muted">
-                            <img
-                                src={article.gambarUrl}
-                                alt={`Gambar untuk ${article.judul}`}
-                                className="w-full h-full object-cover"
-                            />
+                                <Link href={`/berita/${article.id}`}>
+                                    <img
+                                        src={article.gambarUrl}
+                                        alt={`Gambar untuk ${article.judul}`}
+                                        className="w-full h-full object-cover"
+                                    />
+                                </Link>
                             </div>
                             <CardHeader>
-                            <CardTitle className="font-headline text-lg h-14 line-clamp-2">{article.judul}</CardTitle>
-                            <CardDescription>{formattedDate}</CardDescription>
+                                <CardTitle className="font-headline text-lg h-14 line-clamp-2">
+                                    <Link href={`/berita/${article.id}`} className="hover:text-primary transition-colors">
+                                        {article.judul}
+                                    </Link>
+                                </CardTitle>
+                                <CardDescription>{formattedDate}</CardDescription>
                             </CardHeader>
                             <CardContent className="flex-grow">
-                            <p className="text-muted-foreground text-sm line-clamp-3">{excerpt}</p>
+                                <p className="text-muted-foreground text-sm line-clamp-3">{excerpt}</p>
                             </CardContent>
                             <CardFooter>
-                            <Button asChild variant="secondary" className="w-full">
-                                <Link href={`/berita/${article.id}`}>
-                                Baca Selengkapnya
-                                </Link>
-                            </Button>
+                                <Button asChild variant="secondary" className="w-full">
+                                    <Link href={`/berita/${article.id}`}>
+                                    Baca Selengkapnya
+                                    </Link>
+                                </Button>
                             </CardFooter>
                         </Card>
                     );
