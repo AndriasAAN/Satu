@@ -1,81 +1,59 @@
 rules_version = '2';
-
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper Functions
-    function isUserAuthenticated() {
-      return request.auth != null;
-    }
+    // Koleksi berita: dapat dibaca publik, hanya dapat ditulis oleh pengguna yang terotentikasi
+    match /berita/{id} {
 
-    function isUserAdmin() {
-      return isUserAuthenticated() && get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
-    }
-
-    // Collection: users
-    // Stores user roles. Only admins can read the list, but users can read their own data.
-    match /users/{userId} {
-      allow read: if isUserAuthenticated() && (request.auth.uid == userId || isUserAdmin());
-      // Write access should be handled by a secure backend function or limited to admins
-      allow write: if isUserAdmin();
-    }
-
-    // Collection: berita
-    // Publicly readable, but only writable by administrators.
-    match /berita/{beritaId} {
-      // Anyone can read news articles.
+      // Siapa saja boleh membaca berita
       allow get, list: if true;
-      
-      // CREATE: Only admins can create new articles.
-      // - Must be an admin.
-      // - Title must be at least 10 characters.
-      // - gambarUrl must be a valid HTTPS URL.
-      // - The 'penulis' must be the admin's email.
-      // - 'dibuatPada' and 'diperbaruiPada' must be the server timestamp.
-      allow create: if isUserAdmin()
-                    && request.resource.data.judul.size() >= 10
-                    && request.resource.data.gambarUrl.matches('^https://.*')
-                    && request.resource.data.penulis == request.auth.token.email
-                    && request.resource.data.dibuatPada == request.time
-                    && request.resource.data.diperbaruiPada == request.time;
-      
-      // UPDATE: Only admins can update articles.
-      // - Must be an admin.
-      // - Title must be at least 10 characters.
-      // - gambarUrl must be a valid HTTPS URL.
-      // - The original author and creation date cannot be changed.
-      // - 'diperbaruiPada' must be updated to the server timestamp.
-      allow update: if isUserAdmin()
-                    && request.resource.data.judul.size() >= 10
-                    && request.resource.data.gambarUrl.matches('^https://.*')
-                    && request.resource.data.penulis == resource.data.penulis
-                    && request.resource.data.dibuatPada == resource.data.dibuatPada
-                    && request.resource.data.diperbaruiPada == request.time;
 
-      // DELETE: Only admins can delete articles.
-      allow delete: if isUserAdmin();
+      // Hanya pengguna yang terotentikasi yang dapat membuat, memperbarui, atau menghapus
+      // dengan validasi data yang masuk.
+      allow write: if request.auth != null
+        && request.resource.data.judul is string
+        && request.resource.data.judul.size() >= 5
+        && request.resource.data.isi is string
+        && request.resource.data.gambarUrl is string
+        && request.resource.data.gambarUrl.matches('^https?://.*')
+        && request.resource.data.slug is string
+        && request.resource.data.penulis is string;
+
+    }
+
+    // Aturan untuk koleksi pengguna, hanya dapat dibaca/ditulis oleh admin atau pemilik data
+    match /users/{userId} {
+      allow read, write: if request.auth != null && (request.auth.uid == userId || isAdmin());
+    }
+
+    // Fungsi bantuan untuk memeriksa peran admin
+    function isAdmin() {
+      return get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin';
     }
     
-    // Rule for nested collections inside 'Desa' documents
+    // Aturan untuk sub-koleksi di dalam dokumen Desa
     match /Desa/{desaId} {
-        // Allow public read access to the Berita subcollection
+        // Izinkan akses baca publik ke sub-koleksi Berita
         match /Berita/{beritaId} {
             allow get, list: if true;
-            // Write rules can be added here if needed, e.g., only for admins
-            // allow write: if isUserAdmin();
         }
 
-        // Allow public read access to the Galeri subcollection
+        // Izinkan akses baca publik ke sub-koleksi Galeri
         match /Galeri/{galeriId} {
             allow get, list: if true;
-            // allow write: if isUserAdmin();
         }
         
-        // Allow public read access to the UMKM subcollection
+        // Izinkan akses baca publik ke sub-koleksi UMKM
         match /UMKM/{umkmId} {
             allow get, list: if true;
-            // allow write: if isUserAdmin();
         }
+    }
+    
+    // Secara default, tolak semua akses baca/tulis ke koleksi lain
+    match /{document=**} {
+      // Izinkan jika path cocok dengan aturan di atas, jika tidak, tolak.
+      // Aturan ini ada di sini sebagai fallback, tetapi aturan yang lebih spesifik di atas
+      // akan dievaluasi terlebih dahulu.
     }
   }
 }
