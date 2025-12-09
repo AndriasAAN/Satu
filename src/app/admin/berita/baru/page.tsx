@@ -4,7 +4,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter } from 'next/navigation';
-import { useFirestore, useUser } from '@/firebase';
+import { useFirestore, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { collection, addDoc, serverTimestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -54,7 +54,7 @@ export default function TambahBeritaPage() {
   
   const imageUrlValue = form.watch('gambarUrl');
 
-  const onSubmit = async (data: BeritaFormValues) => {
+  const onSubmit = (data: BeritaFormValues) => {
     if (!firestore || !user) {
         toast({ variant: 'destructive', title: 'Error', description: 'Anda harus login untuk menambahkan berita.' });
         return;
@@ -62,35 +62,42 @@ export default function TambahBeritaPage() {
     
     setIsSubmitting(true);
 
-    try {
-        const beritaCollectionRef = collection(firestore, 'berita');
-        
-        const newArticle = {
-            ...data,
-            slug: generateSlug(data.judul),
-            dibuatPada: serverTimestamp(),
-            diperbaruiPada: serverTimestamp(),
-        };
+    const beritaCollectionRef = collection(firestore, 'berita');
+    
+    const newArticle = {
+        ...data,
+        slug: generateSlug(data.judul),
+        penulis: user.email, // Set author from logged in user
+        dibuatPada: serverTimestamp(),
+        diperbaruiPada: serverTimestamp(),
+    };
 
-        await addDoc(beritaCollectionRef, newArticle);
-        
-        toast({
-            title: 'Berhasil!',
-            description: 'Artikel berita baru telah berhasil disimpan.',
+    addDoc(beritaCollectionRef, newArticle)
+        .then(() => {
+            toast({
+                title: 'Berhasil!',
+                description: 'Artikel berita baru telah berhasil disimpan.',
+            });
+            router.push('/admin/berita');
+        })
+        .catch((error) => {
+             const contextualError = new FirestorePermissionError({
+                operation: 'create',
+                path: beritaCollectionRef.path,
+                requestResourceData: newArticle,
+            });
+            errorEmitter.emit('permission-error', contextualError);
+            
+            // Still show a toast for user feedback, but without the technical details
+            toast({
+                variant: 'destructive',
+                title: 'Gagal Menyimpan',
+                description: 'Terjadi kesalahan saat menyimpan. Pastikan Anda memiliki izin yang benar.',
+            });
+        })
+        .finally(() => {
+            setIsSubmitting(false);
         });
-        
-        router.push('/admin/berita');
-
-    } catch (error: any) {
-        console.error("Error adding document: ", error);
-        toast({
-            variant: 'destructive',
-            title: 'Gagal Menyimpan',
-            description: error.message || 'Terjadi kesalahan saat menyimpan berita. Pastikan Anda memiliki izin yang benar.',
-        });
-    } finally {
-        setIsSubmitting(false);
-    }
   };
 
   return (
@@ -183,7 +190,7 @@ export default function TambahBeritaPage() {
                   <FormItem>
                     <FormLabel>Penulis</FormLabel>
                     <FormControl>
-                      <Input placeholder="Nama penulis artikel" {...field} />
+                      <Input placeholder="Nama penulis artikel" {...field} disabled={true} value={user?.email || ''} />
                     </FormControl>
                      <FormMessage />
                   </FormItem>

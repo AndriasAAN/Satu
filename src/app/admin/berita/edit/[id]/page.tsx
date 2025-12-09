@@ -5,7 +5,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import * as z from 'zod';
 import { useRouter, useParams } from 'next/navigation';
-import { useFirestore, useDoc, useMemoFirebase } from '@/firebase';
+import { useFirestore, useDoc, useMemoFirebase, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { doc, updateDoc, serverTimestamp } from 'firebase/firestore';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -124,40 +124,46 @@ export default function EditBeritaPage() {
   }, [article, form]);
   
 
-  const onSubmit = async (data: BeritaFormValues) => {
+  const onSubmit = (data: BeritaFormValues) => {
     if (!beritaDocRef) return;
 
     setIsSubmitting(true);
     
-    try {
-      const updatedArticle: any = {
-        ...data,
-        diperbaruiPada: serverTimestamp(),
-      };
+    const updatedArticle: any = {
+      ...data,
+      diperbaruiPada: serverTimestamp(),
+    };
 
-      // Only regenerate slug if the title has changed
-      if (article && data.judul !== article.judul) {
-        updatedArticle.slug = generateSlug(data.judul);
-      }
-
-      await updateDoc(beritaDocRef, updatedArticle);
-
-      toast({
-        title: 'Berhasil!',
-        description: 'Artikel berita telah berhasil diperbarui.',
-      });
-      router.push('/admin/berita');
-
-    } catch (error: any) {
-      console.error("Error updating document: ", error);
-      toast({
-        variant: 'destructive',
-        title: 'Gagal Memperbarui',
-        description: error.message || 'Terjadi kesalahan saat memperbarui berita. Pastikan Anda memiliki izin yang benar.',
-      });
-    } finally {
-      setIsSubmitting(false);
+    // Only regenerate slug if the title has changed
+    if (article && data.judul !== article.judul) {
+      updatedArticle.slug = generateSlug(data.judul);
     }
+
+    updateDoc(beritaDocRef, updatedArticle)
+        .then(() => {
+            toast({
+                title: 'Berhasil!',
+                description: 'Artikel berita telah berhasil diperbarui.',
+            });
+            router.push('/admin/berita');
+        })
+        .catch((error) => {
+            const contextualError = new FirestorePermissionError({
+                operation: 'update',
+                path: beritaDocRef.path,
+                requestResourceData: updatedArticle,
+            });
+            errorEmitter.emit('permission-error', contextualError);
+            
+            toast({
+                variant: 'destructive',
+                title: 'Gagal Memperbarui',
+                description: 'Terjadi kesalahan. Pastikan Anda memiliki izin yang benar.',
+            });
+        })
+        .finally(() => {
+            setIsSubmitting(false);
+        });
   };
   
   if (isLoadingArticle) {

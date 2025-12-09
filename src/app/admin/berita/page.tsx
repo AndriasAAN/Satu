@@ -1,6 +1,6 @@
 'use client';
 
-import { useCollection, useMemoFirebase, useUser } from '@/firebase';
+import { useCollection, useMemoFirebase, useUser, errorEmitter, FirestorePermissionError } from '@/firebase';
 import { useFirestore } from '@/firebase/provider';
 import Link from 'next/link';
 import { Card, CardContent } from '@/components/ui/card';
@@ -65,7 +65,12 @@ export default function AdminBeritaPage() {
             });
           })
           .catch((error) => {
-            console.error("Error deleting document:", error);
+            const contextualError = new FirestorePermissionError({
+                operation: 'delete',
+                path: docRef.path,
+            });
+            errorEmitter.emit('permission-error', contextualError);
+
             toast({
                 variant: 'destructive',
                 title: "Gagal Menghapus",
