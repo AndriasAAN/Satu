@@ -331,19 +331,22 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
               key={article.id}
               className="overflow-hidden group border rounded-lg shadow-sm hover:shadow-md transition-shadow duration-300"
             >
-              <Link href={`/berita/${article.id}`} className="block">
-                <div className="flex flex-col sm:flex-row">
+              <div className="flex flex-col sm:flex-row">
                   <div className="relative h-48 sm:h-auto sm:w-1/3 flex-shrink-0">
-                    <img
-                      src={article.gambarUrl}
-                      alt={`Gambar untuk ${article.judul}`}
-                      className="w-full h-full object-cover"
-                    />
+                    <Link href={`/berita/${article.id}`} className="block h-full w-full">
+                      <img
+                        src={article.gambarUrl}
+                        alt={`Gambar untuk ${article.judul}`}
+                        className="w-full h-full object-cover"
+                      />
+                    </Link>
                   </div>
                   <div className="p-4">
-                    <h3 className="font-headline text-lg font-semibold leading-tight group-hover:text-primary">
-                      {article.judul}
-                    </h3>
+                    <Link href={`/berita/${article.id}`} className="block">
+                      <h3 className="font-headline text-lg font-semibold leading-tight group-hover:text-primary">
+                        {article.judul}
+                      </h3>
+                    </Link>
                     <p className="text-xs text-muted-foreground mt-1">
                       {formatDate(article.dibuatPada)}
                     </p>
@@ -352,7 +355,6 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
                     </p>
                   </div>
                 </div>
-              </Link>
             </Card>
           ))}
         </div>
@@ -708,3 +710,5 @@ export default function Home() {
     </div>
   );
 }
+
+    
