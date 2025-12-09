@@ -7,7 +7,7 @@ import { useAuth, useUser } from '@/firebase';
 import { signOut } from 'firebase/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { LogOut, Newspaper, LayoutDashboard, GalleryHorizontal, Store } from 'lucide-react';
+import { LogOut, Newspaper, LayoutDashboard, GalleryHorizontal, Store, MessageSquare } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import Link from 'next/link';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -109,7 +109,7 @@ export default function AdminPage() {
                     priority
                 />
             </div>
-          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-4">
             <Link href="/admin/berita" passHref>
                 <Card className="hover:shadow-md hover:border-primary/50 transition-all">
                     <CardHeader className='flex-row items-center gap-4'>
@@ -140,6 +140,17 @@ export default function AdminPage() {
                     </CardHeader>
                     <CardContent>
                         <p className="text-muted-foreground">Kelola daftar usaha unggulan desa.</p>
+                    </CardContent>
+                </Card>
+            </Link>
+            <Link href="/admin/aspirasi" passHref>
+                <Card className="hover:shadow-md hover:border-primary/50 transition-all">
+                    <CardHeader className='flex-row items-center gap-4'>
+                        <MessageSquare className="h-8 w-8 text-primary" />
+                        <CardTitle className="font-headline text-xl">Kelola Aspirasi</CardTitle>
+                    </CardHeader>
+                    <CardContent>
+                        <p className="text-muted-foreground">Lihat dan kelola aspirasi dari warga.</p>
                     </CardContent>
                 </Card>
             </Link>

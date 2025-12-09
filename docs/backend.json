@@ -1,3 +1,4 @@
+
 {
   "entities": {
     "User": {
@@ -46,6 +47,11 @@
           "format": "uri",
           "description": "External URL of the image for the news article."
         },
+        "sumberUrl": {
+          "type": "string",
+          "format": "uri",
+          "description": "Optional source URL of the news article."
+        },
         "slug": {
           "type": "string",
           "description": "A URL-friendly slug generated from the title."
@@ -70,6 +76,45 @@
         }
       },
       "required": ["judul", "isi", "gambarUrl", "slug", "kategori", "penulis", "dibuatPada", "diperbaruiPada"]
+    },
+    "Aspirasi": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "Aspirasi",
+      "type": "object",
+      "description": "Represents a public complaint or suggestion from a citizen.",
+      "properties": {
+        "nama": {
+          "type": "string",
+          "description": "Name of the person submitting the complaint."
+        },
+        "nik": {
+          "type": "string",
+          "description": "National Identity Number of the person (for admin verification)."
+        },
+        "telepon": {
+          "type": "string",
+          "description": "Phone number of the person."
+        },
+        "alamat": {
+          "type": "string",
+          "description": "Address of the person."
+        },
+        "pesan": {
+          "type": "string",
+          "description": "The content of the complaint or suggestion."
+        },
+        "status": {
+          "type": "string",
+          "description": "The current status of the complaint.",
+          "enum": ["baru", "dibaca", "ditindaklanjuti"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the complaint was submitted."
+        }
+      },
+      "required": ["nama", "nik", "pesan", "createdAt", "status"]
     }
   },
   "auth": {
@@ -107,6 +152,22 @@
             {
               "name": "beritaId",
               "description": "Unique identifier for the news article document."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/Aspirasi/{aspirasiId}",
+        "definition": {
+          "entityName": "Aspirasi",
+          "schema": {
+            "$ref": "#/backend/entities/Aspirasi"
+          },
+          "description": "Stores public complaints and suggestions.",
+          "params": [
+            {
+              "name": "aspirasiId",
+              "description": "Unique identifier for the complaint document."
             }
           ]
         }
