@@ -68,7 +68,6 @@ export default function BeritaDetailPage() {
       })
     : 'Tanggal tidak tersedia';
   
-  // Split the content by newline characters to create paragraphs
   const paragraphs = article.isi.split('\n').filter(p => p.trim() !== '');
 
   return (
