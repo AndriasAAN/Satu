@@ -1,3 +1,4 @@
+
 'use client';
 
 import React, { useState } from 'react';
@@ -19,7 +20,6 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle, CardDescription, CardFooter } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
-import { ImageUploader } from '@/components/ImageUploader';
 import { useToast } from '@/hooks/use-toast';
 import { Skeleton } from '@/components/ui/skeleton';
 import { ArrowLeft, Loader2, PlusCircle, Trash2 } from 'lucide-react';
@@ -70,7 +70,6 @@ export default function AdminUmkmPage() {
   const desaId = "Batumarta-1";
 
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [isUploading, setIsUploading] = useState(false);
 
   const [formState, setFormState] = useState({
       namaUMKM: '',
@@ -101,7 +100,7 @@ export default function AdminUmkmPage() {
       return;
     }
     if (!formState.namaUMKM || !formState.imageUrl || !formState.deskripsiUMKM) {
-      toast({ variant: 'destructive', title: 'Gagal', description: 'Nama, deskripsi, dan gambar UMKM tidak boleh kosong.' });
+      toast({ variant: 'destructive', title: 'Gagal', description: 'Nama, deskripsi, dan URL gambar UMKM tidak boleh kosong.' });
       return;
     }
 
@@ -184,12 +183,8 @@ export default function AdminUmkmPage() {
           </div>
           <div className="space-y-4">
             <div>
-                <label className="text-sm font-medium">Foto Produk/Usaha</label>
-                <ImageUploader
-                folder={`umkm`}
-                onUploading={setIsUploading}
-                onUploadSuccess={(url) => setFormState(prev => ({...prev, imageUrl: url}))}
-                />
+                <label htmlFor="imageUrl" className="text-sm font-medium">Foto Produk/Usaha (URL)</label>
+                 <Input id="imageUrl" value={formState.imageUrl} onChange={handleInputChange} placeholder="https://contoh.com/foto-produk.jpg" className="mt-1" />
             </div>
              <div>
                   <label htmlFor="imageDescription" className="text-sm font-medium">Deskripsi Foto</label>
@@ -202,7 +197,7 @@ export default function AdminUmkmPage() {
           </div>
         </CardContent>
         <CardFooter>
-            <Button onClick={handleAddUmkm} disabled={isUploading || isSubmitting || !formState.imageUrl}>
+            <Button onClick={handleAddUmkm} disabled={isSubmitting || !formState.imageUrl}>
                 {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : null}
                 Tambahkan UMKM
             </Button>
