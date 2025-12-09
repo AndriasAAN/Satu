@@ -1,8 +1,8 @@
+
 import { publicServices } from "@/lib/data";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from "@/components/ui/card";
-import * as Lucide from "lucide-react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, FileText, Users, Megaphone, Map as MapIcon } from "lucide-react";
 import Link from "next/link";
 
 export const metadata = {
@@ -10,8 +10,16 @@ export const metadata = {
   description: "Informasi dan akses untuk layanan publik yang tersedia di Desa Batumarta 1.",
 };
 
+// Create a static map of icon names to their imported components
+const iconMap: { [key: string]: React.ComponentType<{ className?: string }> } = {
+  FileText,
+  Users,
+  Megaphone,
+  Map: MapIcon, // Rename 'Map' to 'MapIcon' to avoid conflict with the component
+};
+
 const getIcon = (iconName: string) => {
-  const Icon = Lucide[iconName as keyof typeof Lucide] as Lucide.LucideIcon;
+  const Icon = iconMap[iconName];
   return Icon ? <Icon className="h-10 w-10 text-primary mb-4" /> : null;
 };
 
