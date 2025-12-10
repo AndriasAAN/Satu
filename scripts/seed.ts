@@ -20,8 +20,7 @@
 import { initializeApp, cert } from 'firebase-admin/app';
 import { getFirestore } from 'firebase-admin/firestore';
 import type { Berita } from '../src/lib/data';
-import imageData from '../src/lib/placeholder-images.json';
-const placeholderImages = imageData.placeholderImages;
+import { placeholderImages } from '../src/lib/placeholder-images';
 
 const findImage = (id: string) => {
     const img = placeholderImages.find(img => img.id === id);

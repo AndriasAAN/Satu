@@ -1,5 +1,4 @@
-import imageData from './placeholder-images.json';
-const placeholderImages = imageData.placeholderImages;
+import { placeholderImages } from './placeholder-images';
 
 const findImage = (id: string) => {
     const img = placeholderImages.find(img => img.id === id);

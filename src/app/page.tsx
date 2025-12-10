@@ -25,7 +25,7 @@ import {
   BarChart3,
 } from 'lucide-react';
 import * as Lucide from 'lucide-react';
-import { placeholderImages } from '@/lib/placeholder-images.json';
+import { placeholderImages } from '@/lib/placeholder-images';
 import {
   Carousel,
   CarouselContent,
