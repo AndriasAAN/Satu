@@ -60,8 +60,8 @@ export default function BeritaPage() {
                             year: 'numeric',
                         })
                         : 'Tanggal tidak tersedia';
-                    const excerpt = article.isi.substring(0, 100) + '...';
-                    const articleUrl = article.sumberUrl || `/berita/${article.id}`;
+                    const excerpt = article.isi ? article.isi.substring(0, 100) + '...' : 'Isi berita tidak tersedia.';
+                    const articleUrl = article.sumberUrl || `/berita/${article.slug}`;
                     const linkTarget = article.sumberUrl ? "_blank" : "_self";
                     const linkRel = article.sumberUrl ? "noopener noreferrer" : "";
 

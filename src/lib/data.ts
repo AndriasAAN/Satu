@@ -16,7 +16,8 @@ export type Berita = {
   penulis: string;
   dibuatPada: any; // Firestore ServerTimestamp
   diperbaruiPada: any; // Firestore ServerTimestamp
-}
+};
+
 
 export const navItems = [
   { name: 'Beranda', href: '/' },
