@@ -24,12 +24,28 @@ service cloud.firestore {
         && request.resource.data.isi is string
         && request.resource.data.gambarUrl is string
         && request.resource.data.gambarUrl.matches('^http.*')
+        && request.resource.data.sumberUrl is string
         && request.resource.data.slug is string
         && request.resource.data.penulis is string;
     }
     
     // ============================
-    // Sub-koleksi dalam Desa (Berita, Galeri, UMKM)
+    // Koleksi Aspirasi
+    // ============================
+    match /Aspirasi/{aspirasiId} {
+        // Hanya admin yang dapat membaca dan menghapus
+        allow read, delete: if isAdmin();
+        
+        // Siapa saja boleh membuat (mengirim) aspirasi
+        allow create: if true
+          && request.resource.data.nama is string
+          && request.resource.data.nik is string
+          && request.resource.data.pesan is string
+          && request.resource.data.status == 'baru';
+    }
+    
+    // ============================
+    // Sub-koleksi dalam Desa (Galeri, UMKM)
     // ============================
     match /Desa/{desaId}/{document=**} {
         // Izinkan siapa saja membaca semua sub-koleksi di bawah Desa
