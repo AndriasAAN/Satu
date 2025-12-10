@@ -93,7 +93,7 @@ export default function AdminPage() {
       
       <Card>
         <CardHeader>
-          <CardTitle>Selamat Datang, {user?.email || 'Admin'}</CardTitle>
+          <CardTitle className="text-primary">Selamat Datang, {user?.email || 'Admin'}</CardTitle>
           <CardDescription>
             Dari sini Anda dapat mengelola konten yang ada di website Desa Batumarta 1.
           </CardDescription>
