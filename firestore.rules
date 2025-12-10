@@ -3,56 +3,45 @@ rules_version = '2';
 service cloud.firestore {
   match /databases/{database}/documents {
 
-    // Helper: cek apakah UID admin
+    // Fungsi helper untuk memeriksa apakah pengguna adalah admin.
+    // Ganti UID ini jika Anda memiliki admin yang berbeda.
     function isAdmin() {
-      return request.auth != null
+      return request.auth != null 
         && request.auth.uid == "pNO1ZSHNrtYs0KYuQmbE5fQYswG3";
     }
 
-    // ============================
-    // Koleksi berita (Root)
-    // ============================
-    match /berita/{id} {
+    // ===============================================================
+    // ATURAN UMUM:
+    // Admin memiliki akses penuh ke semua data.
+    // ===============================================================
+    match /{document=**} {
+      allow read, write: if isAdmin();
+    }
+    
+    // ===============================================================
+    // ATURAN SPESIFIK UNTUK PUBLIK (NON-ADMIN)
+    // ===============================================================
 
-      // Publik boleh baca
+    // Berita: Siapa saja boleh membaca.
+    match /berita/{beritaId} {
       allow get, list: if true;
-
-      // Hanya admin boleh create/update/delete
-      allow create, update, delete: if isAdmin()
-        && request.resource.data.judul is string
-        && request.resource.data.judul.size() >= 5
-        && request.resource.data.isi is string
-        && request.resource.data.gambarUrl is string
-        && request.resource.data.gambarUrl.matches('^http.*')
-        && request.resource.data.sumberUrl is string
-        && request.resource.data.slug is string
-        && request.resource.data.penulis is string;
     }
     
-    // ============================
-    // Koleksi Aspirasi
-    // ============================
+    // Aspirasi: Siapa saja boleh membuat, tapi hanya admin yang bisa melihat semuanya.
     match /Aspirasi/{aspirasiId} {
-        // Hanya admin yang dapat membaca dan menghapus
-        allow read, delete: if isAdmin();
+        // Publik bisa membuat aspirasi baru dengan validasi data.
+        allow create: if request.resource.data.nama is string
+                      && request.resource.data.nik is string
+                      && request.resource.data.pesan is string
+                      && request.resource.data.status == 'baru';
         
-        // Siapa saja boleh membuat (mengirim) aspirasi
-        allow create: if true
-          && request.resource.data.nama is string
-          && request.resource.data.nik is string
-          && request.resource.data.pesan is string
-          && request.resource.data.status == 'baru';
+        // Admin bisa membaca semua aspirasi (aturan ini ditangani oleh match /{document=**} di atas)
+        // Publik TIDAK bisa membaca semua aspirasi.
     }
     
-    // ============================
-    // Sub-koleksi dalam Desa (Galeri, UMKM)
-    // ============================
-    match /Desa/{desaId}/{document=**} {
-        // Izinkan siapa saja membaca semua sub-koleksi di bawah Desa
-        allow read: if true;
-
-        // Hanya admin yang bisa menulis ke semua sub-koleksi
-        allow write: if isAdmin();
+    // Data Desa (Galeri & UMKM): Siapa saja boleh membaca.
+    match /Desa/{desaId}/{subcollection}/{docId} {
+      allow read: if true;
     }
   }
 }
