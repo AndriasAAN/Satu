@@ -1,3 +1,4 @@
+
 'use client';
 
 import Link from 'next/link';
@@ -287,7 +288,7 @@ function BeritaSection({ newsArticles }: { newsArticles: Berita[] }) {
     });
   };
 
-  const articleUrl = (article: Berita) => article.sumberUrl || `/berita/${article.id}`;
+  const articleUrl = (article: Berita) => article.sumberUrl || `/berita/${article.slug}`;
   const linkTarget = (article: Berita) => article.sumberUrl ? "_blank" : "_self";
   const linkRel = (article: Berita) => article.sumberUrl ? "noopener noreferrer" : "";
 
@@ -445,10 +446,10 @@ export default function Home() {
               Kecamatan Lubuk Raja, Kabupaten Ogan Komering Ulu (OKU), Provinsi
               Sumatera Selatan
             </p>
-            <Button asChild size="lg" className="mt-8">
+            <Button asChild size="lg" className="mt-8 bg-blue-600 hover:bg-blue-700 text-white">
               <Link href="/profil">
                 <span>
-                  Jelajahi Profil Desa{' '}
+                  Lihat Profil Desa{' '}
                   <ArrowRight className="inline-block ml-2 h-5 w-5" />
                 </span>
               </Link>
